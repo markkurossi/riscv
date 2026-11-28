@@ -398,6 +398,7 @@ const (
 	Vsetivli
 	Vsetvl
 	VandVx
+	VorVx
 	VrgatherVx
 	VsllVx
 	VmulVx
@@ -1227,6 +1228,9 @@ var VpuOperands = map[VpuOp]OpInfo{
 	},
 	VandVx: OpInfo{
 		Name: "vand.vx",
+	},
+	VorVx: OpInfo{
+		Name: "vor.vx",
 	},
 	VrgatherVx: OpInfo{
 		Name: "vrgather.vx",
