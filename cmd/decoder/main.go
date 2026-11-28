@@ -60,6 +60,74 @@ type SortedInstr struct {
 	Fields   []string
 }
 
+func (si SortedInstr) Markdown() error {
+	fmt.Printf("### %v\n", si.Name)
+	fmt.Println()
+
+	return si.Tabulate(tabulate.Github)
+}
+
+func (si SortedInstr) Tabulate(style tabulate.Style) error {
+	// Sort instr.Fields from MSB to LSB.
+	var ifields []NamedRange
+	for _, field := range si.Fields {
+		br, ok := lut[field]
+		if !ok {
+			return fmt.Errorf("%v: unknown field %v", si.Name, field)
+		}
+		ifields = append(ifields, NamedRange{
+			Name:     field,
+			BitRange: br,
+		})
+	}
+	sort.Slice(ifields, func(i, j int) bool {
+		return ifields[i].MSB > ifields[j].MSB
+	})
+
+	var fields []NamedRange
+
+	bit := 31
+	if si.Is16 {
+		bit = 15
+	}
+
+	for _, ifield := range ifields {
+		if ifield.MSB < bit {
+			fields = append(fields, si.FixedRange(bit, ifield.MSB+1))
+		}
+		fields = append(fields, ifield)
+		bit = ifield.LSB - 1
+	}
+	if bit > 0 {
+		fields = append(fields, si.FixedRange(bit, 0))
+	}
+
+	tab := tabulate.New(style)
+
+	for _, f := range fields {
+		tab.Header(f.BitRange.String()).SetAlign(tabulate.TC)
+	}
+	row := tab.Row()
+	for _, f := range fields {
+		if len(f.Fixed) > 0 {
+			row.Column(f.Fixed)
+		} else {
+			row.Column(f.Name)
+		}
+	}
+	row = tab.Row()
+	for _, f := range fields {
+		if len(f.Fixed) > 0 {
+			row.Column(f.Name)
+		} else {
+			row.Column("")
+		}
+	}
+	tab.Print(os.Stdout)
+
+	return nil
+}
+
 func (si SortedInstr) FixedRange(msb, lsb int) NamedRange {
 	from := 31 - msb
 	to := 31 - lsb
@@ -85,8 +153,6 @@ func (si SortedInstr) FixedRange(msb, lsb int) NamedRange {
 		}
 	} else if msb == 6 && lsb == 0 {
 		name = isa.Group(val).String()
-	} else {
-		name = "???"
 	}
 
 	return NamedRange{
@@ -200,6 +266,9 @@ var list []SortedInstr
 var lut map[string]BitRange
 
 func main() {
+	printCounts := flag.Bool("counts", false, "print instruction counts")
+	printExts := flag.Bool("extensions", false, "print extensions")
+	markdown := flag.Bool("markdown", false, "markdown instruction listing")
 	flag.Parse()
 
 	rawJSON, err := os.ReadFile("instr_dict.json")
@@ -212,14 +281,17 @@ func main() {
 	}
 	lut = loadArgLUT("arg_lut.csv")
 
+	extensionSet := map[string]bool{}
 	fieldSet := map[string]bool{}
 
 	var total int
 
 	for name, entry := range dict {
 		// Skip pseudo-ops and RV32 instructions.
-		var pseudo, rv32, vpu, fpu, rva23s64 bool
+		var pseudo, rv32, rv64, vpu, fpu, rva23s64 bool
 		for _, ext := range entry.Extension {
+			extensionSet[ext] = true
+
 			if RVA23S64[ext] {
 				rva23s64 = true
 			}
@@ -232,12 +304,15 @@ func main() {
 			if strings.HasPrefix(ext, "rv32_") {
 				rv32 = true
 			}
+			if strings.HasPrefix(ext, "rv64_") {
+				rv64 = true
+			}
 			if strings.HasPrefix(ext, "rv_zv") ||
 				strings.HasPrefix(ext, "rv_v") {
 				vpu = true
 			}
 		}
-		if pseudo || rv32 || !rva23s64 {
+		if pseudo || (rv32 && !rv64) || !rva23s64 {
 			continue
 		}
 		total++
@@ -254,7 +329,7 @@ func main() {
 			}
 		}
 
-		is16 := len(entry.Encoding) == 16
+		is16 := strings.HasPrefix(name, "c_")
 		mask := parseHex32(entry.Mask)
 		match := parseHex32(entry.Match)
 		for _, vf := range entry.VariableFields {
@@ -287,16 +362,79 @@ func main() {
 		return
 	}
 
-	for ext, count := range extensions {
-		fmt.Printf("%v:\t%v\n", ext, count)
+	if *printExts {
+		var exts []string
+		for k := range extensionSet {
+			exts = append(exts, k)
+		}
+		sort.Strings(exts)
+		for _, ext := range exts {
+			fmt.Printf("%v\n", ext)
+		}
+		return
 	}
-	numFPU := extensions["fpu"]
-	numRVV := extensions["vpu"]
 
-	fmt.Printf("FPU  : %v\n", numFPU)
-	fmt.Printf("VPU  : %v\n", numRVV)
-	fmt.Printf("rest : %v\n", total-numFPU-numRVV)
-	fmt.Printf("total: %v\n", total)
+	if *printCounts {
+		for ext, count := range extensions {
+			fmt.Printf("%v:\t%v\n", ext, count)
+		}
+		numFPU := extensions["fpu"]
+		numRVV := extensions["vpu"]
+
+		fmt.Printf("FPU  : %v\n", numFPU)
+		fmt.Printf("VPU  : %v\n", numRVV)
+		fmt.Printf("rest : %v\n", total-numFPU-numRVV)
+		fmt.Printf("total: %v\n", total)
+		return
+	}
+	if *markdown {
+		// Sort instructions alphabetically.
+		sort.Slice(list, func(i, j int) bool {
+			return list[i].Name < list[j].Name
+		})
+
+		fmt.Println("# RISC-V Instructions")
+		fmt.Println()
+		fmt.Println("## Base Instructions")
+		fmt.Println()
+
+		for _, instr := range list {
+			if instr.IsVPU || instr.IsFPU {
+				continue
+			}
+			if err := instr.Markdown(); err != nil {
+				fmt.Printf("**%v**\n", err)
+			}
+			fmt.Println()
+		}
+
+		fmt.Println("## Floating Point Instructions")
+		fmt.Println()
+
+		for _, instr := range list {
+			if !instr.IsFPU {
+				continue
+			}
+			if err := instr.Markdown(); err != nil {
+				fmt.Printf("**%v**\n", err)
+			}
+			fmt.Println()
+		}
+
+		fmt.Println("## Vector Instructions")
+		fmt.Println()
+
+		for _, instr := range list {
+			if !instr.IsVPU {
+				continue
+			}
+			if err := instr.Markdown(); err != nil {
+				fmt.Printf("**%v**\n", err)
+			}
+			fmt.Println()
+		}
+		return
+	}
 
 	fmt.Println("// Code generated by gen_decoder.go; DO NOT EDIT.")
 	fmt.Println("package riscvdec")
@@ -479,64 +617,10 @@ func decodeInstructions(args []string) error {
 				fmt.Printf("%v: %v %v %v\n",
 					hex, instr.Name, instr.Enum, strings.Join(attrs, ", "))
 
-				// Sort instr.Fields from MSB to LSB.
-				var ifields []NamedRange
-				for _, field := range instr.Fields {
-					br, ok := lut[field]
-					if !ok {
-						return fmt.Errorf("%v: unknown field %v",
-							instr.Name, field)
-					}
-					ifields = append(ifields, NamedRange{
-						Name:     field,
-						BitRange: br,
-					})
+				err = instr.Tabulate(tabulate.UnicodeLight)
+				if err != nil {
+					return err
 				}
-				sort.Slice(ifields, func(i, j int) bool {
-					return ifields[i].MSB > ifields[j].MSB
-				})
-
-				var fields []NamedRange
-
-				bit := 31
-				if instr.Is16 {
-					bit = 15
-				}
-
-				for _, ifield := range ifields {
-					if ifield.MSB < bit {
-						fields = append(fields,
-							instr.FixedRange(bit, ifield.MSB+1))
-					}
-					fields = append(fields, ifield)
-					bit = ifield.LSB - 1
-				}
-				if bit > 0 {
-					fields = append(fields, instr.FixedRange(bit, 0))
-				}
-
-				tab := tabulate.New(tabulate.UnicodeLight)
-
-				for _, f := range fields {
-					tab.Header(f.BitRange.String()).SetAlign(tabulate.TC)
-				}
-				row := tab.Row()
-				for _, f := range fields {
-					if len(f.Fixed) > 0 {
-						row.Column(f.Fixed)
-					} else {
-						row.Column(f.Name)
-					}
-				}
-				row = tab.Row()
-				for _, f := range fields {
-					if len(f.Fixed) > 0 {
-						row.Column(f.Name)
-					} else {
-						row.Column("")
-					}
-				}
-				tab.Print(os.Stdout)
 			}
 		}
 	}
