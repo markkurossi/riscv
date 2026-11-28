@@ -510,6 +510,7 @@ const (
 	Vsuxei64V
 	Vsse32V
 	Vsse64V
+	Vsoxei32V
 	VrsubVi
 	VandVi
 	VorVi
@@ -1562,6 +1563,9 @@ var VpuOperands = map[VpuOp]OpInfo{
 	},
 	Vsse64V: OpInfo{
 		Name: "vsse64.v",
+	},
+	Vsoxei32V: OpInfo{
+		Name: "vsoxei32.v",
 	},
 	VrsubVi: OpInfo{
 		Name: "vrsub.vi",

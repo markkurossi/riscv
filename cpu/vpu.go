@@ -4040,6 +4040,69 @@ func (vpu *VPU) execute(instr isa.Instr, raw uint32) error {
 			}
 		}
 
+	case isa.Vsoxei32V:
+		var flmul uint64
+		vlmul := vpu.VType.VLMUL()
+		if vlmul < 1 {
+			flmul = 1
+		} else {
+			flmul = uint64(vlmul)
+		}
+
+		eltWidth := isa.E32
+		vl := vpu.VL
+		baseAddr := vpu.cpu.X[instr.Rs1]
+		vd := uint64(instr.Rd)
+		sew := vpu.VType.VSEW()
+
+		for i := vpu.VStart; i < vl; i++ {
+			ireg, iofs := vpu.elt(eltWidth, uint64(instr.Rs2), i)
+			index := uint64(memory.Uint32(ireg, iofs))
+
+			if vm == 0 {
+				if !vpu.maskElt(0, i) {
+					continue
+				}
+			}
+			vregInx := i
+
+			vpu.VStart = i
+			for fn := uint64(0); fn < nf; fn++ {
+				reg, ofs := vpu.elt(sew, vd+fn*flmul, vregInx)
+				memAddr := baseAddr + index + fn*sew.Len()
+
+				switch sew {
+				case isa.E8:
+					val := reg[ofs]
+					err := vpu.cpu.MMU.Store8(memAddr, val)
+					if err != nil {
+						return err
+					}
+
+				case isa.E16:
+					val := memory.Uint16(reg, ofs)
+					err := vpu.cpu.MMU.Store16(memAddr, val)
+					if err != nil {
+						return err
+					}
+
+				case isa.E32:
+					val := memory.Uint32(reg, ofs)
+					err := vpu.cpu.MMU.Store32(memAddr, val)
+					if err != nil {
+						return err
+					}
+
+				case isa.E64:
+					val := memory.Uint64(reg, ofs)
+					err := vpu.cpu.MMU.Store64(memAddr, val)
+					if err != nil {
+						return err
+					}
+				}
+			}
+		}
+
 	case isa.VaddVi:
 		sew := vpu.VType.VSEW()
 
