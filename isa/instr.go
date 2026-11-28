@@ -498,6 +498,7 @@ const (
 	Vl1re16V
 	Vl1re32V
 	VlmV
+	Vluxei32V
 	Vluxei64V
 	Vlnfre64V
 	Vse8V
@@ -1525,6 +1526,9 @@ var VpuOperands = map[VpuOp]OpInfo{
 	},
 	VlmV: OpInfo{
 		Name: "vlm.v",
+	},
+	Vluxei32V: OpInfo{
+		Name: "vluxei32.v",
 	},
 	Vluxei64V: OpInfo{
 		Name: "vluxei64.v",
