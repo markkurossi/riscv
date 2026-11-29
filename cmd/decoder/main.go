@@ -616,6 +616,8 @@ func decodeInstructions(args []string) error {
 				fmt.Printf("Opcode   : %v\n", instr.Enum)
 				fmt.Printf("Attrs    : %v\n", strings.Join(attrs, ", "))
 
+				fmt.Println()
+
 				err = instr.Tabulate(styleUC)
 				if err != nil {
 					return err

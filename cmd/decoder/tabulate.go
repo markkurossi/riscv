@@ -25,6 +25,10 @@ type Span struct {
 	H string
 }
 
+func (span Span) Defined() bool {
+	return len(span.L)+len(span.M)+len(span.R)+len(span.H) > 0
+}
+
 type Style struct {
 	Hdr Span
 	Top Span
@@ -78,12 +82,6 @@ var styleMarkdown = Style{
 		L: "|",
 		M: "|",
 		R: "|",
-	},
-	Btn: Span{
-		L: "|",
-		M: "|",
-		R: "|",
-		H: "-",
 	},
 	Ftr: Span{
 		L: "|",
@@ -148,17 +146,19 @@ func (t *Table) Print(style Style) {
 	fmt.Println(style.Val.R)
 
 	// Bottom border.
-	for i, col := range t.Columns {
-		if i == 0 {
-			fmt.Print(style.Btn.L)
-		} else {
-			fmt.Print(style.Btn.M)
+	if style.Btn.Defined() {
+		for i, col := range t.Columns {
+			if i == 0 {
+				fmt.Print(style.Btn.L)
+			} else {
+				fmt.Print(style.Btn.M)
+			}
+			for range col.Width() + 2 {
+				fmt.Print(style.Btn.H)
+			}
 		}
-		for range col.Width() + 2 {
-			fmt.Print(style.Btn.H)
-		}
+		fmt.Println(style.Btn.R)
 	}
-	fmt.Println(style.Btn.R)
 
 	// Description.
 	for i, col := range t.Columns {
