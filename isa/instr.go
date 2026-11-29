@@ -543,13 +543,6 @@ const (
 	VwsllVi // Zvbb
 )
 
-// OpInfo defines opcode information.
-type OpInfo struct {
-	Name  string
-	Usage string
-	Desc  string
-}
-
 // Opcodes define the base instruction mnemonics.
 var Opcodes = map[Op]string{
 	Invalid:   "invalid",
