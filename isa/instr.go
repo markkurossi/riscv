@@ -460,6 +460,7 @@ const (
 	VmxorMm
 	VmnandMm
 	VmaddVv
+	VnmsubVv
 	VmaccVv
 	VwadduVv
 	VwsubuVv
@@ -857,6 +858,7 @@ var VpuOpcodes = map[VpuOp]string{
 	VmxorMm:        "vmxor.mm",
 	VmnandMm:       "vmnand.mm",
 	VmaddVv:        "vmadd.vv",
+	VnmsubVv:       "vnmsub.vv",
 	VmaccVv:        "vmacc.vv",
 	VwadduVv:       "vwaddu.vv",
 	VwsubuVv:       "vwsubu.vv",
