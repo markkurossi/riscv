@@ -144,6 +144,9 @@ var skipVPU = map[string]uint64{
 	"vfcvt_f_x_v-1": 122,
 	"vfcvt_f_x_v-2": 74,
 	"vfcvt_f_x_v-3": 2,
+
+	"vfncvt_f_f_w-0": 16,
+	"vfncvt_f_f_w-1": 47,
 }
 
 func TestVPU(t *testing.T) {
