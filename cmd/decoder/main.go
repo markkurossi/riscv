@@ -266,6 +266,7 @@ func main() {
 	printCounts := flag.Bool("counts", false, "print instruction counts")
 	printExts := flag.Bool("extensions", false, "print extensions")
 	markdown := flag.Bool("markdown", false, "markdown instruction listing")
+	test := flag.Bool("test", false, "test decoding")
 	flag.Parse()
 
 	rawJSON, err := os.ReadFile("instr_dict.json")
@@ -356,6 +357,10 @@ func main() {
 
 	if len(flag.Args()) > 0 {
 		decodeInstructions(flag.Args())
+		return
+	}
+	if *test {
+		testInstructions()
 		return
 	}
 
@@ -627,4 +632,27 @@ func decodeInstructions(args []string) error {
 	}
 
 	return nil
+}
+
+func testInstructions() {
+	for _, si := range list {
+		var instr isa.Instr
+		var err error
+
+		if si.Is16 {
+			instr, err = isa.DecodeC(uint16(si.Match))
+		} else {
+			instr, err = isa.Decode(si.Match)
+		}
+		if err != nil {
+			if false {
+				fmt.Printf("%v: %v\n", si.Name, err)
+			}
+			continue
+		}
+		name := instr.String()
+		if !strings.HasPrefix(name, si.Name) {
+			fmt.Printf("%v: name mismatch: %v\n", si.Name, name)
+		}
+	}
 }
