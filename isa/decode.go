@@ -1214,7 +1214,8 @@ func Decode(raw uint32) (Instr, error) {
 						group, funct3, mop, lumop, raw)
 				}
 
-				// 0b01: indexed-unordered vsuxei<eew>
+			case 0b01: // indexed-unordered vsuxei<eew>
+				instr.SetVPU(Vluxei8V, uint32((raw>>28&0b1110)|(raw>>25&0b1)))
 
 			case 0b10: // strided - vlse<eew>
 				instr.SetVPU(Vlse8V, uint32((raw>>28&0b1110)|(raw>>25&0b1)))

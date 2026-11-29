@@ -508,6 +508,7 @@ const (
 	Vl1re16V
 	Vl1re32V
 	VlmV
+	Vluxei8V
 	Vluxei32V
 	Vluxei64V
 	Vlnfre64V
@@ -906,6 +907,7 @@ var VpuOpcodes = map[VpuOp]string{
 	Vl1re16V:       "vl1re16.v",
 	Vl1re32V:       "vl1re32.v",
 	VlmV:           "vlm.v",
+	Vluxei8V:       "vluxei8.v",
 	Vluxei32V:      "vluxei32.v",
 	Vluxei64V:      "vluxei64.v",
 	Vlnfre64V:      "vlnfre64.v",
