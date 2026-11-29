@@ -31,11 +31,35 @@ go.work.sum
 # .idea/
 # .vscode/
 
-cmd/riscv-objdump/riscv-objdump
-cmd/riscv-objdump/elf
-cmd/goemu/goemu
-cmd/rtime/rtime
 cmd/decoder/decoder
+cmd/goemu/archlinux
+cmd/goemu/debian-13.6.0
+cmd/goemu/dynamic
+cmd/goemu/examples
+cmd/goemu/freebsd
+cmd/goemu/goemu
+cmd/goemu/haiku
+cmd/goemu/image
+cmd/goemu/linux-2026-04-08
+cmd/goemu/linux-7.2.10
+cmd/goemu/linux-7.2.2
+cmd/goemu/netbsd
+cmd/goemu/openbsd
+cmd/goemu/redox
+cmd/goemu/static
+cmd/goemu/ubuntu-24.04
+cmd/goemu/ubuntu-26.04
+cmd/goemu/world-riscv64-linux
+cmd/goemu/xv6
+cmd/riscv-objdump/elf
+cmd/riscv-objdump/riscv-objdump
+cmd/rtime/rtime
+
+tests/image
+tests/opensbi
+tests/riscv-tests
+tests/rootfs*
+tests/u-boot-v2026.10
 
 ,*
 
