@@ -156,14 +156,14 @@ func DecodeELF(file string) error {
 		} else {
 			line = fmt.Sprintf("%8x:  %04x       %v", pc, raw, instr)
 		}
-		op, ok := Operands[instr.Op]
-		if ok && len(op.Desc) > 0 && instr.Op != lastDescOp {
+		desc, ok := OpcodeDescs[instr.Op]
+		if ok && instr.Op != lastDescOp {
 			lastDescOp = instr.Op
 
 			for len(line) < 47 {
 				line += " "
 			}
-			line += fmt.Sprintf("# %s", op.Desc)
+			line += fmt.Sprintf("# %s", desc)
 		}
 		fmt.Println(line)
 

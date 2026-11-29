@@ -2286,10 +2286,10 @@ func (cpu *CPU) pctrace(pc uint64, raw uint32, instr isa.Instr, msg string) {
 
 		case InstrInfoDesc:
 			// Print opcode description i.e. pretty-print.
-			op, ok := isa.Operands[instr.Op]
-			if ok && len(op.Desc) > 0 && instr.Op != cpu.lastDescOp {
+			desc, ok := isa.OpcodeDescs[instr.Op]
+			if ok && instr.Op != cpu.lastDescOp {
 				cpu.lastDescOp = instr.Op
-				msg = op.Desc
+				msg = desc
 			}
 
 		case InstrInfoVPU:

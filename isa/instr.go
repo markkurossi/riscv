@@ -549,1121 +549,400 @@ type OpInfo struct {
 	Desc  string
 }
 
-// Operands provides information about RISC-V instructions.
-var Operands = map[Op]OpInfo{
-	Invalid: OpInfo{
-		Name: "invalid",
-	},
-	Add: OpInfo{
-		Name: "add",
-		Desc: "Add",
-	},
-	Sub: OpInfo{
-		Name: "sub",
-	},
-	Sll: OpInfo{
-		Name: "sll",
-	},
-	Slt: OpInfo{
-		Name: "slt",
-	},
-	Sltu: OpInfo{
-		Name: "sltu",
-	},
-	Xor: OpInfo{
-		Name: "xor",
-	},
-	Srl: OpInfo{
-		Name: "srl",
-	},
-	Sra: OpInfo{
-		Name: "sra",
-	},
-	Or: OpInfo{
-		Name: "or",
-		Desc: "OR",
-	},
-	And: OpInfo{
-		Name: "and",
-	},
-	Addi: OpInfo{
-		Name: "addi",
-		Desc: "Add Immediate",
-	},
-	Slti: OpInfo{
-		Name: "slti",
-	},
-	Sltiu: OpInfo{
-		Name: "sltiu",
-	},
-	Xori: OpInfo{
-		Name: "xori",
-	},
-	Ori: OpInfo{
-		Name: "ori",
-	},
-	Andi: OpInfo{
-		Name: "andi",
-		Desc: "AND Immediate",
-	},
-	Slli: OpInfo{
-		Name: "slli",
-		Desc: "Shift Left Logical Immediate",
-	},
-	Srli: OpInfo{
-		Name: "srli",
-	},
-	OrcB: OpInfo{
-		Name: "orc.b",
-	},
-	Srai: OpInfo{
-		Name: "srai",
-	},
-	Addw: OpInfo{
-		Name: "addw",
-	},
-	Subw: OpInfo{
-		Name: "subw",
-	},
-	Sllw: OpInfo{
-		Name: "sllw",
-	},
-	Srlw: OpInfo{
-		Name: "srlw",
-	},
-	Sraw: OpInfo{
-		Name: "sraw",
-	},
-	Addiw: OpInfo{
-		Name: "addiw",
-		Desc: "Add Word Immediate",
-	},
-	Slliw: OpInfo{
-		Name: "slliw",
-	},
-	SlliUW: OpInfo{
-		Name: "slli.uw",
-	},
-	Srliw: OpInfo{
-		Name: "srliw",
-	},
-	Sraiw: OpInfo{
-		Name: "sraiw",
-	},
-	Mul: OpInfo{
-		Name: "mul",
-	},
-	Mulh: OpInfo{
-		Name: "mulh",
-	},
-	Mulhsu: OpInfo{
-		Name: "mulhsu",
-	},
-	Mulhu: OpInfo{
-		Name: "mulhu",
-	},
-	Div: OpInfo{
-		Name: "div",
-	},
-	Divu: OpInfo{
-		Name: "divu",
-	},
-	Rem: OpInfo{
-		Name: "rem",
-	},
-	Remu: OpInfo{
-		Name: "remu",
-	},
-	Mulw: OpInfo{
-		Name: "mulw",
-	},
-	Divw: OpInfo{
-		Name: "divw",
-	},
-	Divuw: OpInfo{
-		Name: "divuw",
-	},
-	Remw: OpInfo{
-		Name: "remw",
-	},
-	Remuw: OpInfo{
-		Name: "remuw",
-	},
-	Lb: OpInfo{
-		Name: "lb",
-	},
-	Lh: OpInfo{
-		Name: "lh",
-	},
-	Lw: OpInfo{
-		Name: "lw",
-		Desc: "Load Word",
-	},
-	Ld: OpInfo{
-		Name: "ld",
-		Desc: "Load Doubleword",
-	},
-	Lbu: OpInfo{
-		Name: "lbu",
-		Desc: "Load Byte, Unsigned",
-	},
-	Lhu: OpInfo{
-		Name: "lhu",
-	},
-	Lwu: OpInfo{
-		Name: "lwu",
-	},
-	Sb: OpInfo{
-		Name: "sb",
-	},
-	Sh: OpInfo{
-		Name: "sh",
-	},
-	Sw: OpInfo{
-		Name: "sw",
-	},
-	Sd: OpInfo{
-		Name: "sd",
-		Desc: "Store Doubleword",
-	},
-	Beq: OpInfo{
-		Name: "beq",
-		Desc: "Branch if Equal",
-	},
-	Bne: OpInfo{
-		Name: "bne",
-		Desc: "Branch if Not Equal",
-	},
-	Blt: OpInfo{
-		Name: "blt",
-		Desc: "Branch if Less Than",
-	},
-	Bge: OpInfo{
-		Name: "bge",
-	},
-	Bltu: OpInfo{
-		Name: "bltu",
-	},
-	Bgeu: OpInfo{
-		Name: "bgeu",
-		Desc: "Branch if Greater Than or Equal",
-	},
-	Jal: OpInfo{
-		Name: "jal",
-		Desc: "Jump and Link",
-	},
-	Jalr: OpInfo{
-		Name: "jalr",
-		Desc: "Jump and Link Register",
-	},
-	Lui: OpInfo{
-		Name: "lui",
-	},
-	Auipc: OpInfo{
-		Name: "auipc",
-		Desc: "Add Upper Immediate to PC",
-	},
-	Ecall: OpInfo{
-		Name: "ecall",
-	},
-	Ebreak: OpInfo{
-		Name: "ebreak",
-	},
-	Csrrw: OpInfo{
-		Name: "csrrw",
-		Desc: "CSR Read and Write",
-	},
-	Csrrs: OpInfo{
-		Name: "csrrs",
-		Desc: "CSR Read and Set",
-	},
-	Csrrc: OpInfo{
-		Name: "csrrc",
-	},
-	Csrrwi: OpInfo{
-		Name: "csrrwi",
-		Desc: "CSR Read and Write Immediate",
-	},
-	Csrrsi: OpInfo{
-		Name: "csrrsi",
-		Desc: "CSR Read and Set Immediate",
-	},
-	Csrrci: OpInfo{
-		Name: "csrrci",
-	},
-	Mret: OpInfo{
-		Name: "mret",
-	},
-	Sret: OpInfo{
-		Name: "sret",
-	},
-	Wfi: OpInfo{
-		Name: "wfi",
-	},
-	Fence: OpInfo{
-		Name: "fence",
-	},
-	FenceI: OpInfo{
-		Name: "fence.i",
-	},
-	SfenceVMA: OpInfo{
-		Name: "sfence.vma",
-	},
-	CboInval: OpInfo{
-		Name: "cbo.inval",
-	},
-	CboClean: OpInfo{
-		Name: "cbo.clean",
-	},
-	CboFlush: OpInfo{
-		Name: "cbo.flush",
-	},
-	CboZero: OpInfo{
-		Name: "cbo.zero",
-	},
-	PrefetchI: OpInfo{
-		Name: "prefetch.i",
-	},
-	PrefetchR: OpInfo{
-		Name: "prefetch.r",
-	},
-	PrefetchW: OpInfo{
-		Name: "prefetch.w",
-	},
-	LrW: OpInfo{
-		Name: "lr.w",
-	},
-	ScW: OpInfo{
-		Name: "sc.w",
-	},
-	AmoaddW: OpInfo{
-		Name: "amoadd.w",
-	},
-	AmoswapW: OpInfo{
-		Name: "amoswap.w",
-	},
-	AmoxorW: OpInfo{
-		Name: "amoxor.w",
-	},
-	AmoandW: OpInfo{
-		Name: "amoand.w",
-	},
-	AmoorW: OpInfo{
-		Name: "amoor.w",
-	},
-	AmominW: OpInfo{
-		Name: "amomin.w",
-	},
-	AmomaxW: OpInfo{
-		Name: "amomax.w",
-	},
-	AmominuW: OpInfo{
-		Name: "amominu.w",
-	},
-	AmomaxuW: OpInfo{
-		Name: "amomaxu.w",
-	},
-	LrD: OpInfo{
-		Name: "lr.d",
-	},
-	ScD: OpInfo{
-		Name: "sc.d",
-	},
-	AmoaddD: OpInfo{
-		Name: "amoadd.d",
-	},
-	AmoswapD: OpInfo{
-		Name: "amoswap.d",
-	},
-	AmoxorD: OpInfo{
-		Name: "amoxor.d",
-	},
-	AmoandD: OpInfo{
-		Name: "amoand.d",
-	},
-	AmoorD: OpInfo{
-		Name: "amoor.d",
-	},
-	AmominD: OpInfo{
-		Name: "amomin.d",
-	},
-	AmomaxD: OpInfo{
-		Name: "amomax.d",
-	},
-	AmominuD: OpInfo{
-		Name: "amominu.d",
-	},
-	AmomaxuD: OpInfo{
-		Name: "amomaxu.d",
-	},
-	Flw: OpInfo{
-		Name: "flw",
-	},
-	Fld: OpInfo{
-		Name: "fld",
-	},
-	Fsw: OpInfo{
-		Name: "fsw",
-	},
-	Fsd: OpInfo{
-		Name: "fsd",
-	},
-	FaddS: OpInfo{
-		Name: "fadd.s",
-	},
-	FaddD: OpInfo{
-		Name: "fadd.d",
-	},
-	FsubS: OpInfo{
-		Name: "fsub.s",
-	},
-	FsubD: OpInfo{
-		Name: "fsub.d",
-	},
-	FmulS: OpInfo{
-		Name: "fmul.s",
-	},
-	FmulD: OpInfo{
-		Name: "fmul.d",
-	},
-	FdivS: OpInfo{
-		Name: "fdiv.s",
-	},
-	FdivD: OpInfo{
-		Name: "fdiv.d",
-	},
-	FmsubD: OpInfo{
-		Name: "fmsub.d",
-	},
-	FmsubS: OpInfo{
-		Name: "fmsub.s",
-	},
-	FnmsubD: OpInfo{
-		Name: "fnmsub.d",
-	},
-	FnmsubS: OpInfo{
-		Name: "fnmsub.s",
-	},
-	FnmaddD: OpInfo{
-		Name: "fnmadd.d",
-	},
-	FsqrtS: OpInfo{
-		Name: "fsqrt.s",
-	},
-	FsqrtD: OpInfo{
-		Name: "fsqrt.d",
-	},
-	FsgnjS: OpInfo{
-		Name: "fsgnj.s",
-	},
-	FsgnjnS: OpInfo{
-		Name: "fsgnjn.s",
-	},
-	FsgnjxS: OpInfo{
-		Name: "fsgnjx.s",
-	},
-	FsgnjD: OpInfo{
-		Name: "fsgnj.d",
-	},
-	FsgnjnD: OpInfo{
-		Name: "fsgnjn.d",
-	},
-	FsgnjxD: OpInfo{
-		Name: "fsgnjx.d",
-	},
-	FminS: OpInfo{
-		Name: "fmin.s",
-	},
-	FmaxS: OpInfo{
-		Name: "fmax.s",
-	},
-	FminD: OpInfo{
-		Name: "fmin.d",
-	},
-	FmaxD: OpInfo{
-		Name: "fmax.d",
-	},
-	FeqS: OpInfo{
-		Name: "feq.s",
-	},
-	FltS: OpInfo{
-		Name: "flt.s",
-	},
-	FleS: OpInfo{
-		Name: "fle.s",
-	},
-	FeqD: OpInfo{
-		Name: "feq.d",
-	},
-	FltD: OpInfo{
-		Name: "flt.d",
-	},
-	FleD: OpInfo{
-		Name: "fle.d",
-	},
-	FcvtWS: OpInfo{
-		Name: "fcvt.w.s",
-	},
-	FcvtWuS: OpInfo{
-		Name: "fcvt.wu.s",
-	},
-	FcvtLS: OpInfo{
-		Name: "fcvt.l.s",
-	},
-	FcvtLUS: OpInfo{
-		Name: "fcvt.lu.s",
-	},
-	FcvtWD: OpInfo{
-		Name: "fcvt.w.d",
-	},
-	FcvtWuD: OpInfo{
-		Name: "fcvt.wu.d",
-	},
-	FcvtLD: OpInfo{
-		Name: "fcvt.l.d",
-	},
-	FcvtLuD: OpInfo{
-		Name: "fcvt.lu.d",
-	},
-	FcvtSW: OpInfo{
-		Name: "fcvt.s.w",
-	},
-	FcvtSWu: OpInfo{
-		Name: "fcvt.s.wu",
-	},
-	FcvtSL: OpInfo{
-		Name: "fcvt.s.l",
-	},
-	FcvtSLu: OpInfo{
-		Name: "fcvt.s.lu",
-	},
-	FcvtSD: OpInfo{
-		Name: "fcvt.s.d",
-	},
-	FcvtDS: OpInfo{
-		Name: "fcvt.d.s",
-	},
-	FcvtDW: OpInfo{
-		Name: "fcvt.d.w",
-	},
-	FcvtDWu: OpInfo{
-		Name: "fcvt.d.wu",
-	},
-	FcvtDL: OpInfo{
-		Name: "fcvt.d.l",
-	},
-	FcvtDLu: OpInfo{
-		Name: "fcvt.d.lu",
-	},
-	FmvXW: OpInfo{
-		Name: "fmv.x.w",
-	},
-	FmvXD: OpInfo{
-		Name: "fmv.x.d",
-	},
-	FmvWX: OpInfo{
-		Name: "fmv.w.x",
-	},
-	FmvDX: OpInfo{
-		Name: "fmv.d.x",
-	},
-	FclassS: OpInfo{
-		Name: "fclass.s",
-	},
-	FclassD: OpInfo{
-		Name: "fclass.d",
-	},
-	FliS: OpInfo{
-		Name: "fli.s",
-	},
-	FliD: OpInfo{
-		Name: "fli.d",
-	},
-	FleqS: OpInfo{
-		Name: "fleq.s",
-	},
-	FleqD: OpInfo{
-		Name: "fleq.d",
-	},
-	FltqD: OpInfo{
-		Name: "fltq.d",
-	},
-	FmaddS: OpInfo{
-		Name: "fmadd.s",
-	},
-	FmaddD: OpInfo{
-		Name: "fmadd.d",
-	},
-
-	CzeroEqz: OpInfo{
-		Name: "czero.eqz",
-	},
-	CzeroNez: OpInfo{
-		Name: "czero.nez",
-	},
-
-	Bclr: OpInfo{
-		Name: "bclr",
-	},
-	Bclri: OpInfo{
-		Name: "bclri",
-	},
-	Bext: OpInfo{
-		Name: "bext",
-	},
-	Bexti: OpInfo{
-		Name: "bexti",
-	},
-	Binv: OpInfo{
-		Name: "binv",
-	},
-	Binvi: OpInfo{
-		Name: "binvi",
-	},
-	Bset: OpInfo{
-		Name: "bset",
-	},
-	Bseti: OpInfo{
-		Name: "bseti",
-	},
-
-	AddUw: OpInfo{
-		Name: "add.uw",
-	},
-	Orn: OpInfo{
-		Name: "orn",
-	},
-	Andn: OpInfo{
-		Name: "andn",
-	},
-	Clz: OpInfo{
-		Name: "clz",
-	},
-	Clzw: OpInfo{
-		Name: "clzw",
-	},
-	Ctzw: OpInfo{
-		Name: "ctzw",
-	},
-	Cpopw: OpInfo{
-		Name: "cpopw",
-	},
-	Ctz: OpInfo{
-		Name: "ctz",
-	},
-	Cpop: OpInfo{
-		Name: "cpop",
-	},
-	Min: OpInfo{
-		Name: "min",
-	},
-	Minu: OpInfo{
-		Name: "minu",
-	},
-	Max: OpInfo{
-		Name: "max",
-	},
-	Maxu: OpInfo{
-		Name: "maxu",
-	},
-	Rol: OpInfo{
-		Name: "rol",
-	},
-	Ror: OpInfo{
-		Name: "ror",
-	},
-	Rori: OpInfo{
-		Name: "rori",
-	},
-	Roriw: OpInfo{
-		Name: "roriw",
-	},
-	Rev8: OpInfo{
-		Name: "rev8",
-	},
-	SextB: OpInfo{
-		Name: "sext.b",
-	},
-	SextH: OpInfo{
-		Name: "sext.h",
-	},
-	Sh1add: OpInfo{
-		Name: "sh1add",
-	},
-	Sh2add: OpInfo{
-		Name: "sh2add",
-	},
-	Sh3add: OpInfo{
-		Name: "sh3add",
-	},
-	Sh1addUw: OpInfo{
-		Name: "sh1add.uw",
-	},
-	Sh2addUw: OpInfo{
-		Name: "sh2add.uw",
-	},
-	Sh3addUw: OpInfo{
-		Name: "sh3add.uw",
-	},
-	Rolw: OpInfo{
-		Name: "rolw",
-	},
-	Rorw: OpInfo{
-		Name: "rorw",
-	},
-	Xnor: OpInfo{
-		Name: "xnor",
-	},
-	Vpu: OpInfo{
-		Name: "vpu",
-		Desc: `Pseudo instruction encoding "V" vector extension instructions`,
-	},
-	Debug: OpInfo{
-		Name: "debug",
-		Desc: "Debug pseudo instruction",
-	},
+// Opcodes define the base instruction mnemonics.
+var Opcodes = map[Op]string{
+	Invalid:   "invalid",
+	Add:       "add",
+	Sub:       "sub",
+	Sll:       "sll",
+	Slt:       "slt",
+	Sltu:      "sltu",
+	Xor:       "xor",
+	Srl:       "srl",
+	Sra:       "sra",
+	Or:        "or",
+	And:       "and",
+	Addi:      "addi",
+	Slti:      "slti",
+	Sltiu:     "sltiu",
+	Xori:      "xori",
+	Ori:       "ori",
+	Andi:      "andi",
+	Slli:      "slli",
+	Srli:      "srli",
+	OrcB:      "orc.b",
+	Srai:      "srai",
+	Addw:      "addw",
+	Subw:      "subw",
+	Sllw:      "sllw",
+	Srlw:      "srlw",
+	Sraw:      "sraw",
+	Addiw:     "addiw",
+	Slliw:     "slliw",
+	SlliUW:    "slli.uw",
+	Srliw:     "srliw",
+	Sraiw:     "sraiw",
+	Mul:       "mul",
+	Mulh:      "mulh",
+	Mulhsu:    "mulhsu",
+	Mulhu:     "mulhu",
+	Div:       "div",
+	Divu:      "divu",
+	Rem:       "rem",
+	Remu:      "remu",
+	Mulw:      "mulw",
+	Divw:      "divw",
+	Divuw:     "divuw",
+	Remw:      "remw",
+	Remuw:     "remuw",
+	Lb:        "lb",
+	Lh:        "lh",
+	Lw:        "lw",
+	Ld:        "ld",
+	Lbu:       "lbu",
+	Lhu:       "lhu",
+	Lwu:       "lwu",
+	Sb:        "sb",
+	Sh:        "sh",
+	Sw:        "sw",
+	Sd:        "sd",
+	Beq:       "beq",
+	Bne:       "bne",
+	Blt:       "blt",
+	Bge:       "bge",
+	Bltu:      "bltu",
+	Bgeu:      "bgeu",
+	Jal:       "jal",
+	Jalr:      "jalr",
+	Lui:       "lui",
+	Auipc:     "auipc",
+	Ecall:     "ecall",
+	Ebreak:    "ebreak",
+	Csrrw:     "csrrw",
+	Csrrs:     "csrrs",
+	Csrrc:     "csrrc",
+	Csrrwi:    "csrrwi",
+	Csrrsi:    "csrrsi",
+	Csrrci:    "csrrci",
+	Mret:      "mret",
+	Sret:      "sret",
+	Wfi:       "wfi",
+	Fence:     "fence",
+	FenceI:    "fence.i",
+	SfenceVMA: "sfence.vma",
+	CboInval:  "cbo.inval",
+	CboClean:  "cbo.clean",
+	CboFlush:  "cbo.flush",
+	CboZero:   "cbo.zero",
+	PrefetchI: "prefetch.i",
+	PrefetchR: "prefetch.r",
+	PrefetchW: "prefetch.w",
+	LrW:       "lr.w",
+	ScW:       "sc.w",
+	AmoaddW:   "amoadd.w",
+	AmoswapW:  "amoswap.w",
+	AmoxorW:   "amoxor.w",
+	AmoandW:   "amoand.w",
+	AmoorW:    "amoor.w",
+	AmominW:   "amomin.w",
+	AmomaxW:   "amomax.w",
+	AmominuW:  "amominu.w",
+	AmomaxuW:  "amomaxu.w",
+	LrD:       "lr.d",
+	ScD:       "sc.d",
+	AmoaddD:   "amoadd.d",
+	AmoswapD:  "amoswap.d",
+	AmoxorD:   "amoxor.d",
+	AmoandD:   "amoand.d",
+	AmoorD:    "amoor.d",
+	AmominD:   "amomin.d",
+	AmomaxD:   "amomax.d",
+	AmominuD:  "amominu.d",
+	AmomaxuD:  "amomaxu.d",
+	Flw:       "flw",
+	Fld:       "fld",
+	Fsw:       "fsw",
+	Fsd:       "fsd",
+	FaddS:     "fadd.s",
+	FaddD:     "fadd.d",
+	FsubS:     "fsub.s",
+	FsubD:     "fsub.d",
+	FmulS:     "fmul.s",
+	FmulD:     "fmul.d",
+	FdivS:     "fdiv.s",
+	FdivD:     "fdiv.d",
+	FmsubD:    "fmsub.d",
+	FmsubS:    "fmsub.s",
+	FnmsubD:   "fnmsub.d",
+	FnmsubS:   "fnmsub.s",
+	FnmaddD:   "fnmadd.d",
+	FsqrtS:    "fsqrt.s",
+	FsqrtD:    "fsqrt.d",
+	FsgnjS:    "fsgnj.s",
+	FsgnjnS:   "fsgnjn.s",
+	FsgnjxS:   "fsgnjx.s",
+	FsgnjD:    "fsgnj.d",
+	FsgnjnD:   "fsgnjn.d",
+	FsgnjxD:   "fsgnjx.d",
+	FminS:     "fmin.s",
+	FmaxS:     "fmax.s",
+	FminD:     "fmin.d",
+	FmaxD:     "fmax.d",
+	FeqS:      "feq.s",
+	FltS:      "flt.s",
+	FleS:      "fle.s",
+	FeqD:      "feq.d",
+	FltD:      "flt.d",
+	FleD:      "fle.d",
+	FcvtWS:    "fcvt.w.s",
+	FcvtWuS:   "fcvt.wu.s",
+	FcvtLS:    "fcvt.l.s",
+	FcvtLUS:   "fcvt.lu.s",
+	FcvtWD:    "fcvt.w.d",
+	FcvtWuD:   "fcvt.wu.d",
+	FcvtLD:    "fcvt.l.d",
+	FcvtLuD:   "fcvt.lu.d",
+	FcvtSW:    "fcvt.s.w",
+	FcvtSWu:   "fcvt.s.wu",
+	FcvtSL:    "fcvt.s.l",
+	FcvtSLu:   "fcvt.s.lu",
+	FcvtSD:    "fcvt.s.d",
+	FcvtDS:    "fcvt.d.s",
+	FcvtDW:    "fcvt.d.w",
+	FcvtDWu:   "fcvt.d.wu",
+	FcvtDL:    "fcvt.d.l",
+	FcvtDLu:   "fcvt.d.lu",
+	FmvXW:     "fmv.x.w",
+	FmvXD:     "fmv.x.d",
+	FmvWX:     "fmv.w.x",
+	FmvDX:     "fmv.d.x",
+	FclassS:   "fclass.s",
+	FclassD:   "fclass.d",
+	FliS:      "fli.s",
+	FliD:      "fli.d",
+	FleqS:     "fleq.s",
+	FleqD:     "fleq.d",
+	FltqD:     "fltq.d",
+	FmaddS:    "fmadd.s",
+	FmaddD:    "fmadd.d",
+	CzeroEqz:  "czero.eqz",
+	CzeroNez:  "czero.nez",
+	Bclr:      "bclr",
+	Bclri:     "bclri",
+	Bext:      "bext",
+	Bexti:     "bexti",
+	Binv:      "binv",
+	Binvi:     "binvi",
+	Bset:      "bset",
+	Bseti:     "bseti",
+	AddUw:     "add.uw",
+	Orn:       "orn",
+	Andn:      "andn",
+	Clz:       "clz",
+	Clzw:      "clzw",
+	Ctzw:      "ctzw",
+	Cpopw:     "cpopw",
+	Ctz:       "ctz",
+	Cpop:      "cpop",
+	Min:       "min",
+	Minu:      "minu",
+	Max:       "max",
+	Maxu:      "maxu",
+	Rol:       "rol",
+	Ror:       "ror",
+	Rori:      "rori",
+	Roriw:     "roriw",
+	Rev8:      "rev8",
+	SextB:     "sext.b",
+	SextH:     "sext.h",
+	Sh1add:    "sh1add",
+	Sh2add:    "sh2add",
+	Sh3add:    "sh3add",
+	Sh1addUw:  "sh1add.uw",
+	Sh2addUw:  "sh2add.uw",
+	Sh3addUw:  "sh3add.uw",
+	Rolw:      "rolw",
+	Rorw:      "rorw",
+	Xnor:      "xnor",
+	Vpu:       "vpu",
+	Debug:     "debug",
 }
 
-// VpuOperands provide information about vector instructions.
-var VpuOperands = map[VpuOp]OpInfo{
-	Vsetvli: OpInfo{
-		Name: "vsetvli",
-	},
-	Vsetivli: OpInfo{
-		Name: "vsetivli",
-	},
-	Vsetvl: OpInfo{
-		Name: "vsetvl",
-	},
-	VandVx: OpInfo{
-		Name: "vand.vx",
-	},
-	VorVx: OpInfo{
-		Name: "vor.vx",
-	},
-	VrgatherVx: OpInfo{
-		Name: "vrgather.vx",
-	},
-	VsllVx: OpInfo{
-		Name: "vsll.vx",
-	},
-	VmulVx: OpInfo{
-		Name: "vmul.vx",
-	},
-	VmaddVx: OpInfo{
-		Name: "vmadd.vx",
-	},
-	VmaccVx: OpInfo{
-		Name: "vmacc.vx",
-	},
-	VwmuluVx: OpInfo{
-		Name: "vwmulu.vx",
-	},
-	VwmaccuVx: OpInfo{
-		Name: "vwmaccu.vx",
-	},
-	VaddVx: OpInfo{
-		Name: "vadd.vx",
-	},
-	VsubVx: OpInfo{
-		Name: "vsub.vx",
-	},
-	VrsubVx: OpInfo{
-		Name: "vrsub.vx",
-	},
-	VaddVv: OpInfo{
-		Name: "vadd.vv",
-	},
-	VsubVv: OpInfo{
-		Name: "vsub.vv",
-	},
-	VmulVv: OpInfo{
-		Name: "vmul.vv",
-	},
-	VmulhVv: OpInfo{
-		Name: "vmulh.vv",
-	},
-	VandnVv: OpInfo{
-		Name: "vandn.vv",
-	},
-	VminVv: OpInfo{
-		Name: "vmin.vv",
-	},
-	VmaxuVv: OpInfo{
-		Name: "vmaxu.vv",
-	},
-	VmaxVv: OpInfo{
-		Name: "vmax.vv",
-	},
-	VandVv: OpInfo{
-		Name: "vand.vv",
-	},
-	VxorVv: OpInfo{
-		Name: "vxor.vv",
-	},
-	VorVv: OpInfo{
-		Name: "vor.vv",
-	},
-	VrgatherVv: OpInfo{
-		Name: "vrgather.vv",
-	},
-	Vrgatherei16Vv: OpInfo{
-		Name: "vrgatherei16.vv",
-	},
-	VmseqVv: OpInfo{
-		Name: "vmseq.vv",
-	},
-	VmsneVv: OpInfo{
-		Name: "vmsne.vv",
-	},
-	VmsltuVv: OpInfo{
-		Name: "vmsltu.vv",
-	},
-	VmsltVv: OpInfo{
-		Name: "vmslt.vv",
-	},
-	VmsleuVv: OpInfo{
-		Name: "vmsleu.vv",
-	},
-	VssubuVv: OpInfo{
-		Name: "vssubu.vv",
-	},
-	VsllVv: OpInfo{
-		Name: "vsll.vv",
-	},
-	VsrlVv: OpInfo{
-		Name: "vsrl.vv",
-	},
-	VredsumVs: OpInfo{
-		Name: "vredsum.vs",
-	},
-	VredandVs: OpInfo{
-		Name: "vredand.vs",
-	},
-	VredorVs: OpInfo{
-		Name: "vredor.vs",
-	},
-	VredxorVs: OpInfo{
-		Name: "vredxor.vs",
-	},
-	VredmaxuVs: OpInfo{
-		Name: "vredmaxu.vs",
-	},
-	VredmaxVs: OpInfo{
-		Name: "vredmax.vs",
-	},
-	VmvXS: OpInfo{
-		Name: "vmv.x.s",
-	},
-	VcpopM: OpInfo{
-		Name: "vcpop.m",
-	},
-	VfirstM: OpInfo{
-		Name: "vfirst.m",
-	},
-	VslideupVi: OpInfo{
-		Name: "vslideup.vi",
-	},
-	VslidedownVi: OpInfo{
-		Name: "vslidedown.vi",
-	},
-	VmsbfM: OpInfo{
-		Name: "vmsbf.m",
-	},
-	VmsifM: OpInfo{
-		Name: "vmsif.m",
-	},
-	ViotaM: OpInfo{
-		Name: "viota.m",
-	},
-	VidV: OpInfo{
-		Name: "vid.v",
-	},
-	VzextVf8: OpInfo{
-		Name: "vzext.vf8",
-	},
-	VsextVf8: OpInfo{
-		Name: "vsext.vf8",
-	},
-	VzextVf4: OpInfo{
-		Name: "vzext.vf4",
-	},
-	VsextVf4: OpInfo{
-		Name: "vsext.vf4",
-	},
-	VzextVf2: OpInfo{
-		Name: "vzext.vf2",
-	},
-	VsextVf2: OpInfo{
-		Name: "vsext.vf2",
-	},
-	VcpopV: OpInfo{
-		Name: "vcpop.v",
-	},
-	VcompressVm: OpInfo{
-		Name: "vcompress.vm",
-	},
-	VmandnMm: OpInfo{
-		Name: "vmandn.mm",
-	},
-	VmandMm: OpInfo{
-		Name: "vmand.mm",
-	},
-	VmorMm: OpInfo{
-		Name: "vmor.mm",
-	},
-	VmxorMm: OpInfo{
-		Name: "vmxor.mm",
-	},
-	VmnandMm: OpInfo{
-		Name: "vmnand.mm",
-	},
-	VmaddVv: OpInfo{
-		Name: "vmadd.vv",
-	},
-	VmaccVv: OpInfo{
-		Name: "vmacc.vv",
-	},
-	VwadduVv: OpInfo{
-		Name: "vwaddu.vv",
-	},
-	VwsubuVv: OpInfo{
-		Name: "vwsubu.vv",
-	},
-	VwadduWv: OpInfo{
-		Name: "vwaddu.wv",
-	},
-	VwaddWv: OpInfo{
-		Name: "vwadd.wv",
-	},
-	VwsubuWv: OpInfo{
-		Name: "vwsubu.wv",
-	},
-	VwsubWv: OpInfo{
-		Name: "vwsub.wv",
-	},
-	VwmulVv: OpInfo{
-		Name: "vwmul.vv",
-	},
-	VmvVX: OpInfo{
-		Name: "vmv.v.x",
-	},
-	VmseqVx: OpInfo{
-		Name: "vmseq.vx",
-	},
-	VmsltuVx: OpInfo{
-		Name: "vmsltu.vx",
-	},
-	VsrlVx: OpInfo{
-		Name: "vsrl.vx",
-	},
-	VsraVx: OpInfo{
-		Name: "vsra.vx",
-	},
-	VnsrlWx: OpInfo{
-		Name: "vnsrl.wx",
-	},
-	VfaddVv: OpInfo{
-		Name: "vfadd.vv",
-	},
-	VfmvFS: OpInfo{
-		Name: "vfmv.f.s",
-	},
-	VfcvtFXuV: OpInfo{
-		Name: "vfcvt.f.xu.v",
-	},
-	VfcvtFXV: OpInfo{
-		Name: "vfcvt.f.x.v",
-	},
-	VfwcvtFXV: OpInfo{
-		Name: "vfwcvt.f.x.v",
-	},
-	VfncvtFFW: OpInfo{
-		Name: "vfncvt.f.f.w",
-	},
-	VfdivVv: OpInfo{
-		Name: "vfmul.vv",
-	},
-	VfmulVv: OpInfo{
-		Name: "vfmul.vv",
-	},
-	VfmaddVv: OpInfo{
-		Name: "vfmadd.vv",
-	},
-	VfnmsubVv: OpInfo{
-		Name: "vfnmsub.vv",
-	},
-	VfmaccVv: OpInfo{
-		Name: "vfmacc.vv",
-	},
-	VfmvSF: OpInfo{
-		Name: "vfmv.s.f",
-	},
-	VfmergeVfm: OpInfo{
-		Name: "vfmerge.vfm",
-	},
-	VfmvVF: OpInfo{
-		Name: "vfmv.v.f",
-	},
-	VmvSX: OpInfo{
-		Name: "vmv.s.x",
-	},
-	VslidedownVx: OpInfo{
-		Name: "vslidedown.vx",
-	},
-	Vslide1downVx: OpInfo{
-		Name: "vslide1down.vx",
-	},
-	VmvVV: OpInfo{
-		Name: "vmv.v.v",
-	},
-	VmergeVvm: OpInfo{
-		Name: "vmerge.vvm",
-	},
-	VmergeVim: OpInfo{
-		Name: "vmerge.vim",
-	},
-	VmvVI: OpInfo{
-		Name: "vmv.v.i",
-	},
-	Vle8V: OpInfo{
-		Name: "vle8.v",
-	},
-	Vle16V: OpInfo{
-		Name: "vle16.v",
-	},
-	Vle32V: OpInfo{
-		Name: "vle32.v",
-	},
-	Vle64V: OpInfo{
-		Name: "vle64.v",
-	},
-	Vlse8V: OpInfo{
-		Name: "vlse8.v",
-	},
-	Vlse16V: OpInfo{
-		Name: "vlse16.v",
-	},
-	Vlse32V: OpInfo{
-		Name: "vlse32.v",
-	},
-	Vlse64V: OpInfo{
-		Name: "vlse64.v",
-	},
-	Vl1re8V: OpInfo{
-		Name: "vl1re8.v",
-	},
-	Vl1re16V: OpInfo{
-		Name: "vl1re16.v",
-	},
-	Vl1re32V: OpInfo{
-		Name: "vl1re32.v",
-	},
-	VlmV: OpInfo{
-		Name: "vlm.v",
-	},
-	Vluxei32V: OpInfo{
-		Name: "vluxei32.v",
-	},
-	Vluxei64V: OpInfo{
-		Name: "vluxei64.v",
-	},
-	Vlnfre64V: OpInfo{
-		Name: "vlnfre64.v",
-	},
-	Vse8V: OpInfo{
-		Name: "vse8.v",
-	},
-	Vse16V: OpInfo{
-		Name: "vse16.v",
-	},
-	Vse32V: OpInfo{
-		Name: "vse32.v",
-	},
-	Vse64V: OpInfo{
-		Name: "vse64.v",
-	},
-	Vs1rV: OpInfo{
-		Name: "vs1r.v",
-	},
-	VsmV: OpInfo{
-		Name: "vsm.v",
-	},
-	Vsuxei64V: OpInfo{
-		Name: "vsuxei64.v",
-	},
-	Vsse8V: OpInfo{
-		Name: "vsse8.v",
-	},
-	Vsse16V: OpInfo{
-		Name: "vsse16.v",
-	},
-	Vsse32V: OpInfo{
-		Name: "vsse32.v",
-	},
-	Vsse64V: OpInfo{
-		Name: "vsse64.v",
-	},
-	Vsoxei32V: OpInfo{
-		Name: "vsoxei32.v",
-	},
-	VrsubVi: OpInfo{
-		Name: "vrsub.vi",
-	},
-	VandVi: OpInfo{
-		Name: "vand.vi",
-	},
-	VorVi: OpInfo{
-		Name: "vor.vi",
-	},
-	VxorVi: OpInfo{
-		Name: "vxor.vi",
-	},
-	VrgatherVi: OpInfo{
-		Name: "vrgather.vi",
-	},
-	VaddVi: OpInfo{
-		Name: "vadd.vi",
-	},
-	VmseqVi: OpInfo{
-		Name: "vmseq.vi",
-	},
-	VmsneVi: OpInfo{
-		Name: "vmsne.vi",
-	},
-	VmsleuVi: OpInfo{
-		Name: "vmsleu.vi",
-	},
-	VmsleVi: OpInfo{
-		Name: "vmsle.vi",
-	},
-	VmsgtuVi: OpInfo{
-		Name: "vmsgtu.vi",
-	},
-	VmsgtVi: OpInfo{
-		Name: "vmsgt.vi",
-	},
-	VsllVi: OpInfo{
-		Name: "vsll.vi",
-	},
-	VmvnfrV: OpInfo{
-		Name: "vmvnfr.v",
-	},
-	VsrlVi: OpInfo{
-		Name: "vsrl.vi",
-	},
-	VsraVi: OpInfo{
-		Name: "vsra.vi",
-	},
-	VnsrlWi: OpInfo{
-		Name: "vnsrl.wi",
-	},
-	VnsraWi: OpInfo{
-		Name: "vnsra.wi",
-	},
-	VwsllVi: OpInfo{
-		Name: "vwsll.vi",
-	},
+// OpcodeDescs describe base instructions.
+var OpcodeDescs = map[Op]string{
+	Add:    "Add",
+	Or:     "OR",
+	Addi:   "Add Immediate",
+	Andi:   "AND Immediate",
+	Slli:   "Shift Left Logical Immediate",
+	Addiw:  "Add Word Immediate",
+	Lw:     "Load Word",
+	Ld:     "Load Doubleword",
+	Lbu:    "Load Byte, Unsigned",
+	Sd:     "Store Doubleword",
+	Beq:    "Branch if Equal",
+	Bne:    "Branch if Not Equal",
+	Blt:    "Branch if Less Than",
+	Bgeu:   "Branch if Greater Than or Equal",
+	Jal:    "Jump and Link",
+	Jalr:   "Jump and Link Register",
+	Auipc:  "Add Upper Immediate to PC",
+	Csrrw:  "CSR Read and Write",
+	Csrrs:  "CSR Read and Set",
+	Csrrwi: "CSR Read and Write Immediate",
+	Csrrsi: "CSR Read and Set Immediate",
+	Vpu:    `Pseudo instruction encoding "V" vector extension instructions`,
+	Debug:  "Debug pseudo instruction",
+}
+
+// VpuOpcodes define the vector instruction mnemonics.
+var VpuOpcodes = map[VpuOp]string{
+	Vsetvli:        "vsetvli",
+	Vsetivli:       "vsetivli",
+	Vsetvl:         "vsetvl",
+	VandVx:         "vand.vx",
+	VorVx:          "vor.vx",
+	VrgatherVx:     "vrgather.vx",
+	VsllVx:         "vsll.vx",
+	VmulVx:         "vmul.vx",
+	VmaddVx:        "vmadd.vx",
+	VmaccVx:        "vmacc.vx",
+	VwmuluVx:       "vwmulu.vx",
+	VwmaccuVx:      "vwmaccu.vx",
+	VaddVx:         "vadd.vx",
+	VsubVx:         "vsub.vx",
+	VrsubVx:        "vrsub.vx",
+	VaddVv:         "vadd.vv",
+	VsubVv:         "vsub.vv",
+	VmulVv:         "vmul.vv",
+	VmulhVv:        "vmulh.vv",
+	VandnVv:        "vandn.vv",
+	VminVv:         "vmin.vv",
+	VmaxuVv:        "vmaxu.vv",
+	VmaxVv:         "vmax.vv",
+	VandVv:         "vand.vv",
+	VxorVv:         "vxor.vv",
+	VorVv:          "vor.vv",
+	VrgatherVv:     "vrgather.vv",
+	Vrgatherei16Vv: "vrgatherei16.vv",
+	VmseqVv:        "vmseq.vv",
+	VmsneVv:        "vmsne.vv",
+	VmsltuVv:       "vmsltu.vv",
+	VmsltVv:        "vmslt.vv",
+	VmsleuVv:       "vmsleu.vv",
+	VssubuVv:       "vssubu.vv",
+	VsllVv:         "vsll.vv",
+	VsrlVv:         "vsrl.vv",
+	VredsumVs:      "vredsum.vs",
+	VredandVs:      "vredand.vs",
+	VredorVs:       "vredor.vs",
+	VredxorVs:      "vredxor.vs",
+	VredmaxuVs:     "vredmaxu.vs",
+	VredmaxVs:      "vredmax.vs",
+	VmvXS:          "vmv.x.s",
+	VcpopM:         "vcpop.m",
+	VfirstM:        "vfirst.m",
+	VslideupVi:     "vslideup.vi",
+	VslidedownVi:   "vslidedown.vi",
+	VmsbfM:         "vmsbf.m",
+	VmsifM:         "vmsif.m",
+	ViotaM:         "viota.m",
+	VidV:           "vid.v",
+	VzextVf8:       "vzext.vf8",
+	VsextVf8:       "vsext.vf8",
+	VzextVf4:       "vzext.vf4",
+	VsextVf4:       "vsext.vf4",
+	VzextVf2:       "vzext.vf2",
+	VsextVf2:       "vsext.vf2",
+	VcpopV:         "vcpop.v",
+	VcompressVm:    "vcompress.vm",
+	VmandnMm:       "vmandn.mm",
+	VmandMm:        "vmand.mm",
+	VmorMm:         "vmor.mm",
+	VmxorMm:        "vmxor.mm",
+	VmnandMm:       "vmnand.mm",
+	VmaddVv:        "vmadd.vv",
+	VmaccVv:        "vmacc.vv",
+	VwadduVv:       "vwaddu.vv",
+	VwsubuVv:       "vwsubu.vv",
+	VwadduWv:       "vwaddu.wv",
+	VwaddWv:        "vwadd.wv",
+	VwsubuWv:       "vwsubu.wv",
+	VwsubWv:        "vwsub.wv",
+	VwmulVv:        "vwmul.vv",
+	VmvVX:          "vmv.v.x",
+	VmseqVx:        "vmseq.vx",
+	VmsltuVx:       "vmsltu.vx",
+	VsrlVx:         "vsrl.vx",
+	VsraVx:         "vsra.vx",
+	VnsrlWx:        "vnsrl.wx",
+	VfaddVv:        "vfadd.vv",
+	VfmvFS:         "vfmv.f.s",
+	VfcvtFXuV:      "vfcvt.f.xu.v",
+	VfcvtFXV:       "vfcvt.f.x.v",
+	VfwcvtFXV:      "vfwcvt.f.x.v",
+	VfncvtFFW:      "vfncvt.f.f.w",
+	VfdivVv:        "vfmul.vv",
+	VfmulVv:        "vfmul.vv",
+	VfmaddVv:       "vfmadd.vv",
+	VfnmsubVv:      "vfnmsub.vv",
+	VfmaccVv:       "vfmacc.vv",
+	VfmvSF:         "vfmv.s.f",
+	VfmergeVfm:     "vfmerge.vfm",
+	VfmvVF:         "vfmv.v.f",
+	VmvSX:          "vmv.s.x",
+	VslidedownVx:   "vslidedown.vx",
+	Vslide1downVx:  "vslide1down.vx",
+	VmvVV:          "vmv.v.v",
+	VmergeVvm:      "vmerge.vvm",
+	VmergeVim:      "vmerge.vim",
+	VmvVI:          "vmv.v.i",
+	Vle8V:          "vle8.v",
+	Vle16V:         "vle16.v",
+	Vle32V:         "vle32.v",
+	Vle64V:         "vle64.v",
+	Vlse8V:         "vlse8.v",
+	Vlse16V:        "vlse16.v",
+	Vlse32V:        "vlse32.v",
+	Vlse64V:        "vlse64.v",
+	Vl1re8V:        "vl1re8.v",
+	Vl1re16V:       "vl1re16.v",
+	Vl1re32V:       "vl1re32.v",
+	VlmV:           "vlm.v",
+	Vluxei32V:      "vluxei32.v",
+	Vluxei64V:      "vluxei64.v",
+	Vlnfre64V:      "vlnfre64.v",
+	Vse8V:          "vse8.v",
+	Vse16V:         "vse16.v",
+	Vse32V:         "vse32.v",
+	Vse64V:         "vse64.v",
+	Vs1rV:          "vs1r.v",
+	VsmV:           "vsm.v",
+	Vsuxei64V:      "vsuxei64.v",
+	Vsse8V:         "vsse8.v",
+	Vsse16V:        "vsse16.v",
+	Vsse32V:        "vsse32.v",
+	Vsse64V:        "vsse64.v",
+	Vsoxei32V:      "vsoxei32.v",
+	VrsubVi:        "vrsub.vi",
+	VandVi:         "vand.vi",
+	VorVi:          "vor.vi",
+	VxorVi:         "vxor.vi",
+	VrgatherVi:     "vrgather.vi",
+	VaddVi:         "vadd.vi",
+	VmseqVi:        "vmseq.vi",
+	VmsneVi:        "vmsne.vi",
+	VmsleuVi:       "vmsleu.vi",
+	VmsleVi:        "vmsle.vi",
+	VmsgtuVi:       "vmsgtu.vi",
+	VmsgtVi:        "vmsgt.vi",
+	VsllVi:         "vsll.vi",
+	VmvnfrV:        "vmvnfr.v",
+	VsrlVi:         "vsrl.vi",
+	VsraVi:         "vsra.vi",
+	VnsrlWi:        "vnsrl.wi",
+	VnsraWi:        "vnsra.wi",
+	VwsllVi:        "vwsll.vi",
 }
 
 const (
@@ -1671,17 +950,17 @@ const (
 )
 
 func (op Op) String() string {
-	info, ok := Operands[op]
+	name, ok := Opcodes[op]
 	if ok {
-		return info.Name
+		return name
 	}
 	return fmt.Sprintf("{Op %d}", op)
 }
 
 func (op VpuOp) String() string {
-	info, ok := VpuOperands[op]
+	name, ok := VpuOpcodes[op]
 	if ok {
-		return info.Name
+		return name
 	}
 	return fmt.Sprintf("{VpuOp %d}", op)
 }

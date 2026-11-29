@@ -14,22 +14,22 @@ func TestOpNameLen(t *testing.T) {
 	var maxLen int
 	var max []string
 
-	var checkInfo = func(info OpInfo) {
-		l := len(info.Name)
+	var checkInfo = func(name string) {
+		l := len(name)
 		if l > maxLen {
 			maxLen = l
 			max = nil
 		}
 		if l == maxLen {
-			max = append(max, info.Name)
+			max = append(max, name)
 		}
 	}
 
-	for _, info := range Operands {
-		checkInfo(info)
+	for _, name := range Opcodes {
+		checkInfo(name)
 	}
-	for _, info := range VpuOperands {
-		checkInfo(info)
+	for _, name := range VpuOpcodes {
+		checkInfo(name)
 	}
 	if maxLen != maxOpNameLen {
 		t.Errorf("maxOpNameLen=%v but len(%v)=%v", maxOpNameLen, max, maxLen)
