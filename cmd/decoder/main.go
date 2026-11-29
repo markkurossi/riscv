@@ -18,7 +18,6 @@ import (
 	"strings"
 
 	"github.com/markkurossi/riscv/isa"
-	"github.com/markkurossi/tabulate"
 )
 
 type InstrEntry struct {
@@ -64,10 +63,10 @@ func (si SortedInstr) Markdown() error {
 	fmt.Printf("### %v\n", si.Name)
 	fmt.Println()
 
-	return si.Tabulate(tabulate.Github)
+	return si.Tabulate(styleMarkdown)
 }
 
-func (si SortedInstr) Tabulate(style tabulate.Style) error {
+func (si SortedInstr) Tabulate(style Style) error {
 	// Sort instr.Fields from MSB to LSB.
 	var ifields []NamedRange
 	for _, field := range si.Fields {
@@ -102,28 +101,26 @@ func (si SortedInstr) Tabulate(style tabulate.Style) error {
 		fields = append(fields, si.FixedRange(bit, 0))
 	}
 
-	tab := tabulate.New(style)
+	table := new(Table)
 
 	for _, f := range fields {
-		tab.Header(f.BitRange.String()).SetAlign(tabulate.TC)
-	}
-	row := tab.Row()
-	for _, f := range fields {
-		if len(f.Fixed) > 0 {
-			row.Column(f.Fixed)
-		} else {
-			row.Column(f.Name)
+		col := &Column{
+			MSB: fmt.Sprintf("%v", f.BitRange.MSB),
 		}
-	}
-	row = tab.Row()
-	for _, f := range fields {
-		if len(f.Fixed) > 0 {
-			row.Column(f.Name)
-		} else {
-			row.Column("")
+		if f.BitRange.MSB != f.BitRange.LSB {
+			col.LSB = fmt.Sprintf("%v", f.BitRange.LSB)
 		}
+
+		if len(f.Fixed) > 0 {
+			col.Value = f.Fixed
+			col.Desc = f.Name
+		} else {
+			col.Value = f.Name
+		}
+		table.AddColumn(col)
 	}
-	tab.Print(os.Stdout)
+
+	table.Print(style)
 
 	return nil
 }
@@ -614,10 +611,12 @@ func decodeInstructions(args []string) error {
 					attrs = append(attrs, "FPU")
 				}
 
-				fmt.Printf("%v: %v %v %v\n",
-					hex, instr.Name, instr.Enum, strings.Join(attrs, ", "))
+				fmt.Printf("Raw      : %v\n", hex)
+				fmt.Printf("Mnemonic : %v\n", instr.Name)
+				fmt.Printf("Opcode   : %v\n", instr.Enum)
+				fmt.Printf("Attrs    : %v\n", strings.Join(attrs, ", "))
 
-				err = instr.Tabulate(tabulate.UnicodeLight)
+				err = instr.Tabulate(styleUC)
 				if err != nil {
 					return err
 				}

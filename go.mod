@@ -11,9 +11,4 @@ require (
 	golang.org/x/term v0.48.0
 )
 
-require (
-	github.com/markkurossi/tabulate v0.0.0-20251126123558-a08056f6160f
-	golang.org/x/sys v0.50.0
-)
-
-require golang.org/x/text v0.44.0 // indirect
+require golang.org/x/sys v0.50.0
