@@ -117,11 +117,23 @@ var skipVPU = map[string]uint64{
 	"vfmul_vv-3": 7,
 	"vfmul_vv-4": 7,
 
+	"vfmadd_vv-0": 28,
+	"vfmadd_vv-1": 29,
+	"vfmadd_vv-2": 15,
+	"vfmadd_vv-3": 7,
+	"vfmadd_vv-4": 7,
+
 	"vfnmsub_vv-0": 24,
 	"vfnmsub_vv-1": 25,
 	"vfnmsub_vv-2": 7,
 	"vfnmsub_vv-3": 7,
 	"vfnmsub_vv-4": 7,
+
+	"vfmacc_vv-0": 26,
+	"vfmacc_vv-1": 27,
+	"vfmacc_vv-2": 11,
+	"vfmacc_vv-3": 7,
+	"vfmacc_vv-4": 7,
 
 	"vfcvt_f_xu_v-0": 14,
 	"vfcvt_f_xu_v-1": 122,

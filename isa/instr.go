@@ -482,6 +482,7 @@ const (
 	VfmulVv
 	VfmaddVv
 	VfnmsubVv
+	VfmaccVv
 	VfmvSF
 	VfmergeVfm
 	VfmvVF
@@ -1487,6 +1488,9 @@ var VpuOperands = map[VpuOp]OpInfo{
 	},
 	VfnmsubVv: OpInfo{
 		Name: "vfnmsub.vv",
+	},
+	VfmaccVv: OpInfo{
+		Name: "vfmacc.vv",
 	},
 	VfmvSF: OpInfo{
 		Name: "vfmv.s.f",
