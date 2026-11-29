@@ -405,6 +405,7 @@ const (
 	VmaddVx
 	VmaccVx
 	VwmuluVx
+	VwmaccuVx
 	VaddVx
 	VsubVx
 	VrsubVx
@@ -1252,6 +1253,9 @@ var VpuOperands = map[VpuOp]OpInfo{
 	},
 	VwmuluVx: OpInfo{
 		Name: "vwmulu.vx",
+	},
+	VwmaccuVx: OpInfo{
+		Name: "vwmaccu.vx",
 	},
 	VaddVx: OpInfo{
 		Name: "vadd.vx",
