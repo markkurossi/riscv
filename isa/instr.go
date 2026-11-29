@@ -411,6 +411,7 @@ const (
 	VrsubVx
 	VaddVv
 	VsubVv
+	VmulhuVv
 	VmulVv
 	VmulhVv
 	VandnVv // Zvbb
@@ -814,6 +815,7 @@ var VpuOpcodes = map[VpuOp]string{
 	VrsubVx:        "vrsub.vx",
 	VaddVv:         "vadd.vv",
 	VsubVv:         "vsub.vv",
+	VmulhuVv:       "vmulhu.vv",
 	VmulVv:         "vmul.vv",
 	VmulhVv:        "vmulh.vv",
 	VandnVv:        "vandn.vv",

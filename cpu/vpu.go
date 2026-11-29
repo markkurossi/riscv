@@ -827,6 +827,43 @@ func (vpu *VPU) execute(instr isa.Instr, raw uint32) error {
 			}
 		}
 
+	case isa.VmulhuVv:
+		sew := vpu.VType.VSEW()
+
+		for i := vpu.VStart; i < vpu.VL; i++ {
+			if vm == 0 {
+				if !vpu.maskElt(0, i) {
+					continue
+				}
+			}
+			reg, ofs := vpu.elt(sew, uint64(instr.Rd), i)
+			vs1reg, vs1ofs := vpu.elt(sew, uint64(instr.Rs1), i)
+			vs2reg, vs2ofs := vpu.elt(sew, uint64(instr.Rs2), i)
+
+			switch sew {
+			case isa.E8:
+				vs1 := uint16(vs1reg[vs1ofs])
+				vs2 := uint16(vs2reg[vs2ofs])
+				reg[ofs] = uint8(vs2 * vs1 >> 8)
+
+			case isa.E16:
+				vs1 := uint32(memory.Uint16(vs1reg, vs1ofs))
+				vs2 := uint32(memory.Uint16(vs2reg, vs2ofs))
+				memory.PutUint16(reg, ofs, uint16(vs2*vs1>>16))
+
+			case isa.E32:
+				vs1 := uint64(memory.Uint32(vs1reg, vs1ofs))
+				vs2 := uint64(memory.Uint32(vs2reg, vs2ofs))
+				memory.PutUint32(reg, ofs, uint32(vs2*vs1>>32))
+
+			case isa.E64:
+				vs1 := memory.Uint64(vs1reg, vs1ofs)
+				vs2 := memory.Uint64(vs2reg, vs2ofs)
+				hi, _ := bits.Mul64(vs1, vs2)
+				memory.PutUint64(reg, ofs, hi)
+			}
+		}
+
 	case isa.VmulVv:
 		sew := vpu.VType.VSEW()
 
