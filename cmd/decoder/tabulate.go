@@ -19,10 +19,12 @@ func (t *Table) AddColumn(col *Column) {
 }
 
 type Span struct {
-	L string
-	M string
-	R string
-	H string
+	L  string
+	M  string
+	R  string
+	H  string
+	HL string
+	HR string
 }
 
 func (span Span) Defined() bool {
@@ -45,10 +47,12 @@ var styleUC = Style{
 		M: " ",
 	},
 	Top: Span{
-		L: "\u250c",
-		M: "\u252c",
-		R: "\u2510",
-		H: "\u2500",
+		L:  "\u250c",
+		M:  "\u252c",
+		R:  "\u2510",
+		H:  "\u2500",
+		HL: "\u2500",
+		HR: "\u2500",
 	},
 	Val: Span{
 		L: "\u2502",
@@ -56,10 +60,12 @@ var styleUC = Style{
 		R: "\u2502",
 	},
 	Btn: Span{
-		L: "\u2514",
-		M: "\u2534",
-		R: "\u2518",
-		H: "\u2500",
+		L:  "\u2514",
+		M:  "\u2534",
+		R:  "\u2518",
+		H:  "\u2500",
+		HL: "\u2500",
+		HR: "\u2500",
 	},
 	Ftr: Span{
 		L: " ",
@@ -77,10 +83,12 @@ var styleMarkdown = Style{
 		R: "|",
 	},
 	Top: Span{
-		L: "|",
-		M: "|",
-		R: "|",
-		H: "-",
+		L:  "|",
+		M:  "|",
+		R:  "|",
+		H:  "-",
+		HL: ":",
+		HR: ":",
 	},
 	Val: Span{
 		L: "|",
@@ -130,9 +138,11 @@ func (t *Table) Print(style Style) {
 		} else {
 			fmt.Print(style.Top.M)
 		}
-		for range col.Width() + 2 {
+		fmt.Print(style.Top.HL)
+		for range col.Width() {
 			fmt.Print(style.Top.H)
 		}
+		fmt.Print(style.Top.HR)
 	}
 	fmt.Println(style.Top.R)
 
@@ -157,9 +167,11 @@ func (t *Table) Print(style Style) {
 			} else {
 				fmt.Print(style.Btn.M)
 			}
-			for range col.Width() + 2 {
+			fmt.Print(style.Btn.HL)
+			for range col.Width() {
 				fmt.Print(style.Btn.H)
 			}
+			fmt.Print(style.Btn.HR)
 		}
 		fmt.Println(style.Btn.R)
 	}
