@@ -30,6 +30,7 @@ func (span Span) Defined() bool {
 }
 
 type Style struct {
+	Pad string
 	Hdr Span
 	Top Span
 	Val Span
@@ -38,6 +39,7 @@ type Style struct {
 }
 
 var styleUC = Style{
+	Pad: " ",
 	Hdr: Span{
 		L: " ",
 		M: " ",
@@ -67,6 +69,8 @@ var styleUC = Style{
 }
 
 var styleMarkdown = Style{
+	Pad: "&nbsp;",
+
 	Hdr: Span{
 		L: "|",
 		M: "|",
@@ -110,7 +114,7 @@ func (t *Table) Print(style Style) {
 				fmt.Print(":")
 			} else {
 				for range pad {
-					fmt.Print(" ")
+					fmt.Print(style.Pad)
 				}
 			}
 			fmt.Print(col.LSB)
