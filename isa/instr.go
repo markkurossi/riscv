@@ -414,6 +414,7 @@ const (
 	VmulVv
 	VmulhVv
 	VandnVv // Zvbb
+	VminVv
 	VmaxuVv
 	VmaxVv
 	VandVv
@@ -1280,6 +1281,9 @@ var VpuOperands = map[VpuOp]OpInfo{
 	},
 	VandnVv: OpInfo{
 		Name: "vandn.vv",
+	},
+	VminVv: OpInfo{
+		Name: "vmin.vv",
 	},
 	VmaxuVv: OpInfo{
 		Name: "vmaxu.vv",
