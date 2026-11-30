@@ -2066,6 +2066,42 @@ func (vpu *VPU) execute(instr isa.Instr, raw uint32) error {
 			}
 		}
 
+	case isa.VfsgnjnVv:
+		sew := vpu.VType.VSEW()
+
+		for i := vpu.VStart; i < vpu.VL; i++ {
+			if vm == 0 {
+				if !vpu.maskElt(0, i) {
+					continue
+				}
+			}
+			reg, ofs := vpu.elt(sew, uint64(instr.Rd), i)
+			vs1reg, vs1ofs := vpu.elt(sew, uint64(instr.Rs1), i)
+			vs2reg, vs2ofs := vpu.elt(sew, uint64(instr.Rs2), i)
+
+			switch sew {
+			case isa.E32:
+				v1 := memory.Uint32(vs1reg, vs1ofs)
+				v2 := memory.Uint32(vs2reg, vs2ofs)
+
+				v := v2
+				v &^= 1 << 31
+				v |= (^v1) & (1 << 31) // Inject the inverted sign bit
+
+				memory.PutUint32(reg, ofs, v)
+
+			case isa.E64:
+				v1 := memory.Uint64(vs1reg, vs1ofs)
+				v2 := memory.Uint64(vs2reg, vs2ofs)
+
+				v := v2
+				v &^= 1 << 63
+				v |= (^v1) & (1 << 63) // Inject the inverted sign bit
+
+				memory.PutUint64(reg, ofs, v)
+			}
+		}
+
 	case isa.VfmvFS:
 		sew := vpu.VType.VSEW()
 

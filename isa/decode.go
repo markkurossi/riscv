@@ -1757,6 +1757,9 @@ func Decode(raw uint32) (Instr, error) {
 			case 0b000000:
 				instr.SetVPU(VfaddVv, uint32(funct7&0b1))
 
+			case 0b001001:
+				instr.SetVPU(VfsgnjnVv, uint32(funct7&0b1))
+
 			case 0b010000:
 				// Table 24. VWFUNARY0 encoding space:
 				//   vs1   | name
