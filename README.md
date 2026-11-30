@@ -118,21 +118,21 @@ device integration.
 The project is divided into two tracks:
 
 1. **CPU conformance**
-    - A clean, pure Go implementation of the RISC-V processor.
-    - Prioritize correctness, readability, and maintainability.
-    - Apply performance optimizations where they do not compromise
-      code quality.
-    - This CPU implementation serves as the reference implementation
-      and will later be reimplemented using MPC primitives to create a
-      virtual MPC RISC-V CPU.
+  - A clean, pure Go implementation of the RISC-V processor.
+  - Prioritize correctness, readability, and maintainability.
+  - Apply performance optimizations where they do not compromise code
+    quality.
+  - This CPU implementation serves as the reference implementation and
+    will later be reimplemented using MPC primitives to create a
+    virtual MPC RISC-V CPU.
 
 2. **System emulation**
-    - Emulate the system surrounding the CPU, including memory,
-      interrupts, and devices.
-    - Use asynchronous device interfaces where appropriate.
-    - Optimize this layer for performance.
-    - In the MPC architecture, this layer remains outside the MPC
-      computation and interacts with the virtual MPC CPU.
+  - Emulate the system surrounding the CPU, including memory,
+    interrupts, and devices.
+  - Use asynchronous device interfaces where appropriate.
+  - Optimize this layer for performance.
+  - In the MPC architecture, this layer remains outside the MPC
+    computation and interacts with the virtual MPC CPU.
 
 ### System emulation and supervisor mode
 
@@ -217,8 +217,8 @@ $ ./goemu -bios opensbi/fw_jump.bin \
 ```
 
 The `cmd/goemu` directory contains `*.goemu` files for different
-operation systems. The use OpenSBI and U-Boot for the boot process but
-you must load the corresponding Operating System image to boot.
+operation systems. They use OpenSBI and U-Boot for the boot process
+but you must load the corresponding Operating System image to boot.
 
  - [BuildRoot](cmd/goemu/buildroot.goemu) - self-contained
  - [FreeBSD](cmd/goemu/freebsd.goemu) - download FreeBSD-15.1-RELEASE
