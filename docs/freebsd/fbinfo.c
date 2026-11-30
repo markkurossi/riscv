@@ -12,6 +12,7 @@
 #include <err.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <stdint.h>
 #include <math.h>
@@ -26,13 +27,16 @@ typedef struct
 } RGBColor;
 
 RGBColor
-hsv_to_rgb(double h, double s, double v)
+hsv_to_rgb(double h, double brightness, double s, double v)
 {
   double c = v * s;
-  double x = c * (1.0 - fabs(fmod(h / 60.0, 2.0) - 1.0));
+  double x = c * brightness;
   double m = v - c;
   double r_prime = 0, g_prime = 0, b_prime = 0;
   RGBColor color;
+
+  if (h >= 360.0)
+    h -= 360.0;
 
   if (h >= 0 && h < 60)
     {
@@ -79,11 +83,12 @@ hsv_to_rgb(double h, double s, double v)
 }
 
 void
-print_stats(size_t size, unsigned long ns)
+print_stats(char *what, size_t size, unsigned long ns)
 {
   double s = (double) ns / 1000000000.0;
 
-  printf("%ld pixels in %.2fs, %.2f pixels/s\n", size, s, (double) size / s);
+  printf("%s: %ld pixels in %.2fs, %.2f pixels/s\n",
+         what, size, s, (double) size / s);
 }
 
 int
@@ -96,6 +101,8 @@ main(int argc, char **argv)
   unsigned char *buf;
   size_t i, x, y;
   unsigned long ns;
+  double *hues;
+  double *brightness;
 
   if (argc > 2)
     errx(1, "usage: %s [tty-device]", argv[0]);
@@ -123,7 +130,7 @@ main(int argc, char **argv)
   printf("size:    %zu bytes (0x%zx)\n", size, size);
 
   buf = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-  if (buf == NULL)
+  if (buf == MAP_FAILED)
     errx(1, "mmap");
 
   ns = time_ns();
@@ -131,25 +138,42 @@ main(int argc, char **argv)
     buf[i] = 0x00;
   ns = time_ns() - ns;
 
-  print_stats(size / 4, ns);
+  print_stats("clear", size / 4, ns);
 
   ns = time_ns();
-  for (y = 0; y < fb.fb_height; y++)
-    for (x = 0; x < fb.fb_width; x++)
-      {
-        double h = ((double) x / (fb.fb_width - 1)) * 360.0; // X: Hue [0, 360]
-        double s = 1.0;         // Saturation
-        // Y: Value [1 down to 0]
-        double v = 1.0 - ((double) y / (fb.fb_height - 1));
-        RGBColor color = hsv_to_rgb(h, s, v);
 
-        buf[y * stride + x * 4 + 0] = color.b;
-        buf[y * stride + x * 4 + 1] = color.g;
-        buf[y * stride + x * 4 + 2] = color.r;
-        buf[y * stride + x * 4 + 3] = 0xff;
-      }
+  /* Pre-compute Hue and brightness values. */
+
+  hues = calloc(fb.fb_width, sizeof(double));
+  brightness = calloc(fb.fb_width, sizeof(double));
+
+  for (x = 0; x < fb.fb_width; x++)
+    {
+      // X: Hue [0, 360]
+      hues[x] = ((double) x / (fb.fb_width - 1)) * 360.0;
+      brightness[x] = (1.0 - fabs(fmod(hues[x] / 60.0, 2.0) - 1.0));
+    }
+
+  for (y = 0; y < fb.fb_height; y++)
+    {
+      // Y: Value [1 down to 0]
+      double v = 1.0 - ((double) y / (fb.fb_height - 1));
+
+      for (x = 0; x < fb.fb_width; x++)
+        {
+          // Saturation
+          double s = 1.0;
+
+          RGBColor color = hsv_to_rgb(hues[x], brightness[x], s, v);
+
+          buf[y * stride + x * 4 + 0] = color.b;
+          buf[y * stride + x * 4 + 1] = color.g;
+          buf[y * stride + x * 4 + 2] = color.r;
+          buf[y * stride + x * 4 + 3] = 0xff;
+        }
+    }
   ns = time_ns() - ns;
-  print_stats(size / 4, ns);
+  print_stats("color", size / 4, ns);
 
   close(fd);
 
