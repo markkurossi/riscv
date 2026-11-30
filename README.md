@@ -103,7 +103,6 @@ device integration.
 ### Release 1.0
 
 - [ ] Reimplement DTB creation
-  - [ ] `soc {interrupt-parent = <&plic>;}` instead of `interrupts-extended`
 - [ ] FreeBSD
   - [ ] virtio_input.c
     - [ ] cursor keys (and others) in framebuffer console (scancodes)
