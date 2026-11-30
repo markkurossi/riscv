@@ -41,6 +41,7 @@ options 	SYSVSEM			# SYSV-style semaphores
 options 	KBD_INSTALL_CDEV	# install a CDEV entry in /dev
 # options 	HWPMC_HOOKS		# Necessary kernel hooks for hwpmc(4)
 options 	SMP
+options 	_KPOSIX_PRIORITY_SCHEDULING
 
 # RISC-V SBI console
 device		rcons
