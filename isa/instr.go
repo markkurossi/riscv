@@ -428,6 +428,7 @@ const (
 	VmsltuVv
 	VmsltVv
 	VmsleuVv
+	VmsleVv
 	VssubuVv
 	VsllVv
 	VsrlVv
@@ -827,6 +828,7 @@ var VpuOpcodes = map[VpuOp]string{
 	VmsltuVv:       "vmsltu.vv",
 	VmsltVv:        "vmslt.vv",
 	VmsleuVv:       "vmsleu.vv",
+	VmsleVv:        "vmsle.vv",
 	VssubuVv:       "vssubu.vv",
 	VsllVv:         "vsll.vv",
 	VsrlVv:         "vsrl.vv",
