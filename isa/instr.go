@@ -436,6 +436,7 @@ const (
 	VredandVs
 	VredorVs
 	VredxorVs
+	VredminVs
 	VredmaxuVs
 	VredmaxVs
 	VmvXS
@@ -838,6 +839,7 @@ var VpuOpcodes = map[VpuOp]string{
 	VredandVs:      "vredand.vs",
 	VredorVs:       "vredor.vs",
 	VredxorVs:      "vredxor.vs",
+	VredminVs:      "vredmin.vs",
 	VredmaxuVs:     "vredmaxu.vs",
 	VredmaxVs:      "vredmax.vs",
 	VmvXS:          "vmv.x.s",
