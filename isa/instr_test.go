@@ -44,7 +44,7 @@ func TestOpCount(t *testing.T) {
 
 func TestVpuOpCount(t *testing.T) {
 	last := VwsllVi
-	if last != 152 {
+	if last != 153 {
 		t.Errorf("max op %v = %d", last, int(last))
 	}
 }
