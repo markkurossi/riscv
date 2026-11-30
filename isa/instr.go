@@ -482,6 +482,7 @@ const (
 	VfcvtFXV
 	VfwcvtFXV
 	VfncvtFFW
+	VfncvtRtzXFW
 	VfdivVv
 	VfmulVv
 	VfmaddVv
@@ -882,6 +883,7 @@ var VpuOpcodes = map[VpuOp]string{
 	VfcvtFXV:       "vfcvt.f.x.v",
 	VfwcvtFXV:      "vfwcvt.f.x.v",
 	VfncvtFFW:      "vfncvt.f.f.w",
+	VfncvtRtzXFW:   "vfncvt.rtz.x.f.w",
 	VfdivVv:        "vfmul.vv",
 	VfmulVv:        "vfmul.vv",
 	VfmaddVv:       "vfmadd.vv",
@@ -947,7 +949,7 @@ var VpuOpcodes = map[VpuOp]string{
 }
 
 const (
-	maxOpNameLen = 15
+	maxOpNameLen = 16
 )
 
 func (op Op) String() string {
