@@ -207,6 +207,17 @@ vtinput_kbd_intr(keyboard_t *kbd, void *arg)
 	return (0);
 }
 
+void
+vtinput_fifo_put(struct vtinput_softc *sc, uint8_t scancode)
+{
+        if (sc->vtinput_fifo_count < VTINPUT_FIFOSZ) {
+                sc->vtinput_fifo[sc->vtinput_fifo_tail] = scancode;
+                sc->vtinput_fifo_tail
+                        = (sc->vtinput_fifo_tail + 1) % VTINPUT_FIFOSZ;
+                sc->vtinput_fifo_count++;
+        }
+}
+
 static int
 viokbd_probe(int unit, void *arg, int flags)
 {

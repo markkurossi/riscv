@@ -109,6 +109,8 @@ int vtinput_kbd_driver_attach(device_t);
 int vtinput_kbd_driver_detach(device_t);
 int vtinput_kbd_intr(keyboard_t *, void *);
 
+void vtinput_fifo_put(struct vtinput_softc *sc, uint8_t scancode);
+
 #endif /* _VIRTIO_INPUT_H */
 
 /*

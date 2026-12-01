@@ -337,6 +337,36 @@ vtinput_detach(device_t dev)
         return (0);
 }
 
+static int
+vtinput_key2scan(uint16_t code, uint8_t *scan, int *ext)
+{
+        switch (code) {
+        case KEY_LEFTCTRL:   *scan = 0x1D; *ext = 0; return 1;
+        case KEY_RIGHTCTRL:  *scan = 0x1D; *ext = 1; return 1;
+        case KEY_LEFTSHIFT:  *scan = 0x2A; *ext = 0; return 1;
+        case KEY_RIGHTSHIFT: *scan = 0x36; *ext = 0; return 1;
+        case KEY_LEFTALT:    *scan = 0x38; *ext = 0; return 1;
+        case KEY_RIGHTALT:   *scan = 0x38; *ext = 1; return 1;
+        case KEY_UP:         *scan = 0x48; *ext = 0; return 1;
+        case KEY_DOWN:       *scan = 0x50; *ext = 0; return 1;
+        case KEY_LEFT:       *scan = 0x4b; *ext = 0; return 1;
+        case KEY_RIGHT:      *scan = 0x4d; *ext = 0; return 1;
+        case KEY_HOME:       *scan = 0x47; *ext = 0; return 1;
+        case KEY_END:        *scan = 0x4f; *ext = 0; return 1;
+        case KEY_PAGEUP:     *scan = 0x49; *ext = 0; return 1;
+        case KEY_PAGEDOWN:   *scan = 0x51; *ext = 0; return 1;
+        case KEY_INSERT:     *scan = 0x52; *ext = 0; return 1;
+        case KEY_DELETE:     *scan = 0x53; *ext = 0; return 1;
+        default:
+                if (code < 89) {
+                        *scan = code;
+                        *ext = 0;
+                        return 1;
+                }
+                return 0;
+        }
+}
+
 static void
 vtinput_intr(void *arg)
 {
@@ -352,27 +382,21 @@ vtinput_intr(void *arg)
                 if (ev->type == EV_KEY && ev->code < 256 && sc->kbd) {
                         evdev_push_event(sc->kbd, ev->type, ev->code,
                                          ev->value);
+                        uint8_t scancode;
+                        int extended;
 
-                        uint8_t scancode = ev->code & 0x7F;
+                        if (vtinput_key2scan(ev->code, &scancode, &extended)) {
+                                if (ev->value == 0)
+                                        scancode |= 0x80;
 
-                        mtx_lock(&sc->vtinput_mtx);
+                                mtx_lock(&sc->vtinput_mtx);
+                                if (extended)
+                                        vtinput_fifo_put(sc, 0xE0);
+                                vtinput_fifo_put(sc, scancode);
+                                mtx_unlock(&sc->vtinput_mtx);
 
-                        if (ev->value == 0) {
-                                scancode |= 0x80; /* Break code */
+                                vtinput_kbd_intr(&sc->vt_kbd, NULL);
                         }
-
-                        if (sc->vtinput_fifo_count < VTINPUT_FIFOSZ) {
-                                sc->vtinput_fifo[sc->vtinput_fifo_tail] =
-                                        scancode;
-                                sc->vtinput_fifo_tail =
-                                        (sc->vtinput_fifo_tail + 1) %
-                                        VTINPUT_FIFOSZ;
-                                sc->vtinput_fifo_count++;
-                        }
-
-                        mtx_unlock(&sc->vtinput_mtx);
-
-                        vtinput_kbd_intr(&sc->vt_kbd, NULL);
                 }
                 else if (ev->type == EV_KEY && ev->code >= 256 && sc->ptr) {
                         evdev_push_event(sc->ptr, ev->type, ev->code,
