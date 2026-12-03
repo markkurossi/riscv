@@ -383,10 +383,12 @@ func main() {
 		numFPU := extensions["fpu"]
 		numRVV := extensions["vpu"]
 
-		fmt.Printf("FPU  : %v\n", numFPU)
-		fmt.Printf("VPU  : %v\n", numRVV)
-		fmt.Printf("rest : %v\n", total-numFPU-numRVV)
-		fmt.Printf("total: %v\n", total)
+		fmt.Printf("const (\n")
+		fmt.Printf("\tNumFPU  = %v\n", numFPU)
+		fmt.Printf("\tNumVPU  = %v\n", numRVV)
+		fmt.Printf("\tNumBase = %v\n", total-numFPU-numRVV)
+		fmt.Printf(")\n")
+		fmt.Printf("//\ttotal   : %v\n", total)
 		return
 	}
 	if *markdown {
