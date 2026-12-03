@@ -54,6 +54,9 @@
 #include <dev/vt/hw/fb/vt_fb.h>
 #include <dev/vt/colors/vt_termcolors.h>
 
+#include <sys/eventhandler.h>
+#include <sys/reboot.h>
+
 #include "fb_if.h"
 
 #define VTGPU_FEATURES	0
@@ -77,6 +80,8 @@ struct vtgpu_softc {
 
         struct callout		 refresh_callout;
         bool                     vtgpu_callout_initialized;
+
+        uint32_t                 vtgpu_shutting_down;
 };
 
 static int	vtgpu_modevent(module_t, int, void *);
@@ -100,6 +105,7 @@ static int	vtgpu_transfer_to_host_2d(struct vtgpu_softc *, uint32_t,
 static int	vtgpu_resource_flush(struct vtgpu_softc *, uint32_t, uint32_t,
 		    uint32_t, uint32_t);
 
+static void     vtgpu_shutdown(void *arg, int howto);
 static void	vtgpu_refresh(void *arg);
 static void	vtgpu_drain_virtqueues(struct vtgpu_softc *);
 static void	vtgpu_free_virtqueues(struct vtgpu_softc *);
@@ -308,7 +314,7 @@ vtgpu_modevent(module_t mod, int type, void *unused)
 	case MOD_QUIESCE:
 	case MOD_UNLOAD:
 	case MOD_SHUTDOWN:
-		error = 0;
+                error = 0;
 		break;
 	default:
 		error = EOPNOTSUPP;
@@ -397,7 +403,12 @@ vtgpu_attach(device_t dev)
 
         callout_init(&sc->refresh_callout, 1);
         sc->vtgpu_callout_initialized = true;
+#if 1
         callout_reset(&sc->refresh_callout, hz / 30, vtgpu_refresh, sc);
+#endif
+
+        EVENTHANDLER_REGISTER(shutdown_final, vtgpu_shutdown, sc,
+                              SHUTDOWN_PRI_FIRST);
 fail:
 	if (error != 0)
 		vtgpu_detach(dev);
@@ -506,6 +517,9 @@ vtgpu_req_resp2(struct vtgpu_softc *sc, void *req1, size_t req1len,
 	struct sglist_seg segs[3];
 	int error, rcount;
 
+        if (atomic_load_acq_int(&sc->vtgpu_shutting_down))
+                return (ECANCELED);
+
 	sglist_init(&sg, 3, segs);
 
 	rcount = 1;
@@ -572,7 +586,7 @@ vtgpu_get_display_info(struct vtgpu_softc *sc)
 		return (error);
 
 	for (int i = 0; i < sc->vtgpu_gpucfg.num_scanouts; i++) {
-		if (s.resp.pmodes[i].enabled != 0)
+		if (s.resp.pmodes[i].enabled != 0) {
 			MPASS(i == 0);
 			sc->vtgpu_fb_info.fb_name =
 			    device_get_nameunit(sc->vtgpu_dev);
@@ -589,6 +603,7 @@ vtgpu_get_display_info(struct vtgpu_softc *sc)
 			sc->vtgpu_fb_info.fb_stride =
 			    sc->vtgpu_fb_info.fb_width * 4;
 			return (0);
+                }
 	}
 
 	return (ENXIO);
@@ -788,6 +803,14 @@ vtgpu_resource_flush(struct vtgpu_softc *sc, uint32_t x, uint32_t y,
 }
 
 static void
+vtgpu_shutdown(void *arg, int howto)
+{
+    struct vtgpu_softc *sc = arg;
+
+    atomic_store_rel_32(&sc->vtgpu_shutting_down, 1);
+}
+
+static void
 vtgpu_refresh(void *arg)
 {
         struct vtgpu_softc *sc = arg;
@@ -803,7 +826,8 @@ vtgpu_refresh(void *arg)
                              sc->vtgpu_fb_info.fb_width,
                              sc->vtgpu_fb_info.fb_height);
 
-        callout_reset(&sc->refresh_callout, hz / 30, vtgpu_refresh, sc);
+        if (!atomic_load_acq_int(&sc->vtgpu_shutting_down))
+                callout_reset(&sc->refresh_callout, hz / 30, vtgpu_refresh, sc);
 }
 
 static void
