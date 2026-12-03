@@ -332,7 +332,23 @@ fail:
 static int
 vtinput_detach(device_t dev)
 {
+        struct vtinput_softc *sc;
+
+        sc = device_get_softc(dev);
+
+        virtio_stop(dev);
+
         vtinput_kbd_driver_detach(dev);
+
+        if (sc->kbd != NULL) {
+                evdev_free(sc->kbd);
+                sc->kbd = NULL;
+        }
+        if (sc->ptr != NULL) {
+                evdev_free(sc->ptr);
+                sc->ptr = NULL;
+        }
+
         device_printf(dev, "VirtIO Input Device detached\n");
         return (0);
 }
