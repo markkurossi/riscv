@@ -564,6 +564,10 @@ func (vio *MMIO) ProcessQueue(idx uint32) {
 	}
 
 	vq := vio.queues[idx]
+	if vq.Ready == 0 {
+		vio.Debugf("queue %v not ready", idx)
+		return
+	}
 	availIdxAddr := vq.AvailPhys + 2
 
 	// Read the boundary target limit from the driver.
