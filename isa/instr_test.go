@@ -7,6 +7,7 @@
 package isa
 
 import (
+	"fmt"
 	"testing"
 )
 
@@ -47,4 +48,27 @@ func TestVpuOpCount(t *testing.T) {
 	if last != 153 {
 		t.Errorf("max op %v = %d", last, int(last))
 	}
+}
+
+const (
+	NumFPU  = 84
+	NumVPU  = 643
+	NumBase = 228
+)
+
+func TestOpCounts(t *testing.T) {
+	var opCounts = func(class string, total, impl int) {
+		fmt.Printf("| %s | %5v | %4v | %6.2f |\n",
+			class, total, impl, float64(impl)/float64(total)*100)
+	}
+
+	fmt.Printf("| Class | Count | Impl |      %% |\n")
+	fmt.Printf("|:-----:|------:|-----:|-------:|\n")
+
+	fpu := FclassD - Flw + 1
+	base := Vpu - fpu
+
+	opCounts("Base ", NumBase, int(base))
+	opCounts("FPU  ", NumFPU, int(fpu))
+	opCounts("VPU  ", NumVPU, int(VwsllVi))
 }
