@@ -104,13 +104,9 @@ device integration.
 
 - [ ] Reimplement DTB creation
 - [ ] FreeBSD
-  - [ ] virtio_input.c
-    - [x] cursor keys (and others) in framebuffer console (scancodes)
-    - [ ] clean detach and shutdown
   - [ ] Implement memory mapped framebuffer for `virtio_gpu.c` and `gpu.go`
 - [ ] Dropping privileges
 - [x] [Xv6](docs/xv6.md)
-- [ ] virtio-console
 
 ### MPC RISC-V
 
