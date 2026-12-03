@@ -76,6 +76,7 @@ struct vtgpu_softc {
 	bool			 vtgpu_have_fb_info;
 
         struct callout		 refresh_callout;
+        bool                     vtgpu_callout_initialized;
 };
 
 static int	vtgpu_modevent(module_t, int, void *);
@@ -100,6 +101,9 @@ static int	vtgpu_resource_flush(struct vtgpu_softc *, uint32_t, uint32_t,
 		    uint32_t, uint32_t);
 
 static void	vtgpu_refresh(void *arg);
+static void	vtgpu_drain_virtqueues(struct vtgpu_softc *);
+static void	vtgpu_free_virtqueues(struct vtgpu_softc *);
+
 
 static vd_blank_t		vtgpu_fb_blank;
 static vd_bitblt_text_t		vtgpu_fb_bitblt_text;
@@ -392,6 +396,7 @@ vtgpu_attach(device_t dev)
 	    sc->vtgpu_fb_info.fb_height);
 
         callout_init(&sc->refresh_callout, 1);
+        sc->vtgpu_callout_initialized = true;
         callout_reset(&sc->refresh_callout, hz / 30, vtgpu_refresh, sc);
 fail:
 	if (error != 0)
@@ -406,16 +411,25 @@ vtgpu_detach(device_t dev)
 	struct vtgpu_softc *sc;
 
 	sc = device_get_softc(dev);
+
+        if (sc->vtgpu_callout_initialized)
+                callout_drain(&sc->refresh_callout);
+
 	if (sc->vtgpu_have_fb_info)
 		vt_deallocate(&vtgpu_fb_driver, &sc->vtgpu_fb_info);
+
+        virtio_stop(dev);
+
+        vtgpu_drain_virtqueues(sc);
+
+        vtgpu_free_virtqueues(sc);
+
 	if (sc->vtgpu_fb_info.fb_vbase != 0) {
 		MPASS(sc->vtgpu_fb_info.fb_size != 0);
-		free((void *)sc->vtgpu_fb_info.fb_vbase,
-		    M_DEVBUF);
+                contigfree((void *)sc->vtgpu_fb_info.fb_vbase,
+                           sc->vtgpu_fb_info.fb_size, M_DEVBUF);
+                sc->vtgpu_fb_info.fb_vbase = 0;
 	}
-        callout_drain(&sc->refresh_callout);
-
-	/* TODO: Tell the host we are detaching */
 
 	return (0);
 }
@@ -790,6 +804,32 @@ vtgpu_refresh(void *arg)
                              sc->vtgpu_fb_info.fb_height);
 
         callout_reset(&sc->refresh_callout, hz / 30, vtgpu_refresh, sc);
+}
+
+static void
+vtgpu_drain_virtqueues(struct vtgpu_softc *sc)
+{
+        void *cookie;
+        int last = 0;
+
+        if (sc->vtgpu_ctrl_vq == NULL)
+                return;
+
+        while ((cookie = virtqueue_drain(sc->vtgpu_ctrl_vq, &last)) != NULL) {
+                /*
+                 * Cookie is the response buffer pointer. No
+                 * allocation associated with it.
+                 */
+        }
+}
+
+static void
+vtgpu_free_virtqueues(struct vtgpu_softc *sc)
+{
+        if (sc->vtgpu_ctrl_vq != NULL) {
+                virtqueue_free(sc->vtgpu_ctrl_vq);
+                sc->vtgpu_ctrl_vq = NULL;
+        }
 }
 
 /*
