@@ -24,6 +24,7 @@ import (
 	"github.com/markkurossi/riscv/network/tun"
 )
 
+// Network device constant.
 const (
 	NetDeviceID = 0x1
 	NetSize     = 4096
@@ -145,6 +146,7 @@ const (
 	VIRTIO_NET_F_SPEED_DUPLEX = 63
 )
 
+// Net implements a network device.
 type Net struct {
 	MMIO
 	HostMAC  network.MAC
@@ -170,6 +172,7 @@ type Net struct {
 	stRcvd uint64
 }
 
+// NewNet creates a new network device.
 func NewNet(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	mem *memory.Memory, ip, gw, hostname, domainname string) (*Net, error) {
 
@@ -677,6 +680,7 @@ func (vio *Net) respondIPv4(packet []byte) bool {
 	return false
 }
 
+// Load8 implements MMIO.Load8.
 func (vio *Net) Load8(paddr uint64) (uint8, error) {
 	offset := paddr - vio.Start
 
@@ -697,6 +701,7 @@ func (vio *Net) Load8(paddr uint64) (uint8, error) {
 	}
 }
 
+// Virtio net header constants.
 const (
 	VIRTIO_NET_HDR_F_NEEDS_CSUM = 1
 	VIRTIO_NET_HDR_F_DATA_VALID = 2
@@ -710,6 +715,7 @@ const (
 	VIRTIO_NET_HDR_GSO_ECN    = 0x80
 )
 
+// NetHdr defines network request header.
 type NetHdr struct {
 	Flags      uint8
 	GSOType    uint8

@@ -16,11 +16,13 @@ import (
 	"github.com/markkurossi/riscv/memory"
 )
 
+// Random number generator device constants.
 const (
 	RngDeviceID = 4
 	RngSize     = 0x100
 )
 
+// Rng implements a random number generator.
 type Rng struct {
 	MMIO
 
@@ -28,6 +30,7 @@ type Rng struct {
 	stRead uint64
 }
 
+// NewRng creates a new random number generator device.
 func NewRng(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	mem *memory.Memory) *Rng {
 
@@ -92,9 +95,9 @@ func (rng *Rng) ExecuteDescriptorChain(vq *Queue, idx uint16) (uint32, error) {
 			if err != nil {
 				rng.Errorf("rand.Read(%v) failed: %v", req.Len, err)
 				return 0, err
-			} else {
-				rng.stRead += uint64(n)
 			}
+
+			rng.stRead += uint64(n)
 
 			rng.Infof("idx=%v, len=%v, addr=%x, tx=%v",
 				idx, req.Len, req.Addr, n)
