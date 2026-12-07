@@ -13,11 +13,13 @@ import (
 	"github.com/markkurossi/riscv/mmu"
 )
 
+// FD implements a file descriptor.
 type FD struct {
 	Refcount int
 	Native   *os.File
 }
 
+// Process implements a process.
 type Process struct {
 	Kernel *Kernel
 	PID    uint64
@@ -28,6 +30,7 @@ type Process struct {
 	Ktrace bool
 }
 
+// AllocFD allocates a new file descriptor for the process.
 func (proc *Process) AllocFD(f *os.File) int {
 	impl := &FD{
 		Refcount: 1,
@@ -43,6 +46,7 @@ func (proc *Process) AllocFD(f *os.File) int {
 	return len(proc.FDs) - 1
 }
 
+// CloseFD closes the file descriptor fd.
 func (proc *Process) CloseFD(fd int) bool {
 	if fd < 0 || fd >= len(proc.FDs) || proc.FDs[fd] == nil {
 		return false
@@ -55,6 +59,7 @@ func (proc *Process) CloseFD(fd int) bool {
 	return true
 }
 
+// GetFD gets the native implementation of the file descriptor fd.
 func (proc *Process) GetFD(fd int) *os.File {
 	if fd < 0 || fd >= len(proc.FDs) || proc.FDs[fd] == nil {
 		return nil
@@ -62,6 +67,8 @@ func (proc *Process) GetFD(fd int) *os.File {
 	return proc.FDs[fd].Native
 }
 
+// RefFD adds a reference to the file descriptor fd. The function
+// returns true if the fd is valid and false otherwise.
 func (proc *Process) RefFD(fd int) bool {
 	if fd < 0 || fd >= len(proc.FDs) || proc.FDs[fd] == nil {
 		return false

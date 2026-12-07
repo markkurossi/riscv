@@ -14,6 +14,7 @@ import (
 	"github.com/markkurossi/riscv/mmu"
 )
 
+// VMA implements virtual memory allocations.
 type VMA struct {
 	Start uint64
 	End   uint64
@@ -24,6 +25,7 @@ type VMA struct {
 	Prot int
 }
 
+// PageTableFlags return the VMA's page table flags.
 func (vma *VMA) PageTableFlags() mmu.PTEFlags {
 	var flags mmu.PTEFlags
 
@@ -78,10 +80,12 @@ func (vma *VMA) String() string {
 	return result
 }
 
+// Contains tests if the VMA contains address addr.
 func (vma *VMA) Contains(addr uint64) bool {
 	return vma.Start <= addr && addr < vma.End
 }
 
+// Satisfies tests if the VMA satisfies the trap cause.
 func (vma *VMA) Satisfies(cause uint64) bool {
 	switch cause {
 	case isa.CauseLoadPageFault:
@@ -110,6 +114,7 @@ func (vma *VMA) covers(o *VMA) bool {
 	return vma.Start <= o.Start && vma.End >= o.End
 }
 
+// PrintVMA prints virtual memory allocations.
 func (kern *Kernel) PrintVMA() {
 	fmt.Printf("VMA:\n")
 	for i, vma := range kern.VMA {
@@ -117,6 +122,7 @@ func (kern *Kernel) PrintVMA() {
 	}
 }
 
+// AddVMA adds a virtual memory allocation.
 func (kern *Kernel) AddVMA(start, end uint64, prot int,
 	source *os.File, offset uint64) error {
 
@@ -173,20 +179,19 @@ func (kern *Kernel) AddVMA(start, end uint64, prot int,
 				kern.VMA[i] = vma
 				o.Start = vma.End
 				return kern.compactVMA()
-			} else {
-				// New:      |nnnnnNNNNN|
-				// Old: |ooooooooo|
-				// => : |oooo|nnnn|, insert |NNNNN|
-				kern.VMA = append(kern.VMA, nil)
-				copy(kern.VMA[i+2:], kern.VMA[i+1:])
-
-				tail := vma.clone()
-				tail.End = o.End
-				o.End = vma.Start
-				vma.Start = tail.End
-				kern.VMA[i+1] = tail
-				i += 2
 			}
+			// New:      |nnnnnNNNNN|
+			// Old: |ooooooooo|
+			// => : |oooo|nnnn|, insert |NNNNN|
+			kern.VMA = append(kern.VMA, nil)
+			copy(kern.VMA[i+2:], kern.VMA[i+1:])
+
+			tail := vma.clone()
+			tail.End = o.End
+			o.End = vma.Start
+			vma.Start = tail.End
+			kern.VMA[i+1] = tail
+			i += 2
 		} else if vma.Start < o.Start {
 			// Insert before o.
 			kern.VMA = append(kern.VMA, nil)

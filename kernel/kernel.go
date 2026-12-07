@@ -11,6 +11,7 @@ import (
 	"github.com/markkurossi/riscv"
 )
 
+// Kernel implements emulator kernel.
 type Kernel struct {
 	riscv.Params
 
@@ -23,6 +24,7 @@ type Kernel struct {
 	MmapEnd   uint64
 }
 
+// NewProcess creates a new process.
 func (kern *Kernel) NewProcess(tg *Process) *Process {
 	proc := &Process{
 		Kernel: kern,
