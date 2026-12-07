@@ -13,14 +13,15 @@ import (
 	"strings"
 )
 
+// Queue implements a virtio MMIO queue.
 type Queue struct {
 	MMIO         *MMIO
 	Index        uint32
-	Num          uint32 // Set by guest (num of descs allocated, <= NumMax)
-	Ready        uint32 // Guest writes 1 to activate
-	DescPhys     uint64 // 64-bit Guest Physical Address of Descriptor Table
-	AvailPhys    uint64 // 64-bit Guest Physical Address of Available Ring
-	UsedPhys     uint64 // 64-bit Guest Physical Address of Used Ring
+	Num          uint32 // Set by guest (num of descs allocated, <= NumMax).
+	Ready        uint32 // Guest writes 1 to activate.
+	DescPhys     uint64 // 64-bit Guest Physical Address of Descriptor Table.
+	AvailPhys    uint64 // 64-bit Guest Physical Address of Available Ring.
+	UsedPhys     uint64 // 64-bit Guest Physical Address of Used Ring.
 	lastAvailIdx uint16
 }
 
@@ -52,12 +53,14 @@ func (vq *Queue) loadDesc(idx uint16) (*Desc, error) {
 	}, nil
 }
 
+// Virtual queue descriptor flags.
 const (
 	VIRTQ_DESC_F_NEXT     = 1 // Next field valid.
 	VIRTQ_DESC_F_WRITE    = 2 // Device write-only (otherwise read-only)
 	VIRTQ_DESC_F_INDIRECT = 4 // List of buffer descriptors.
 )
 
+// Desc defines a virtual queue descriptor.
 type Desc struct {
 	Addr  uint64 // Guest Physical Address
 	Len   uint32 // Length of the buffer
