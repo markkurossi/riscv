@@ -51,6 +51,7 @@ type MMIO interface {
 	Store64(paddr uint64, v uint64) error
 }
 
+// Overlay defines a memory overlay.
 type Overlay interface {
 	Contains(paddr, size uint64) bool
 	Load(paddr uint64) error
