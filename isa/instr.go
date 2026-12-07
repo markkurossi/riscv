@@ -1190,6 +1190,8 @@ func (instr Instr) String() string {
 	return instr.Op.String()
 }
 
+// StringVPU returns a string representation of the VPU instruction
+// instr.
 func (instr Instr) StringVPU() string {
 	op, flags, imm := instr.VPU()
 

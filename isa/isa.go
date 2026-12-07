@@ -131,6 +131,7 @@ const (
 		Mstatus(3)<<MsUXL |
 		Mstatus(1)<<MsSD
 
+	// MConstMask defines the constant values in the Mstatus CSR.
 	MConstMask = Mstatus(0) |
 		Mstatus(3)<<MsUXL
 )
@@ -466,8 +467,10 @@ func (vt VType) VLMUL() float32 {
 	}
 }
 
+// SEW defines the VPU's Selected Element Width (SEW).
 type SEW uint8
 
+// SEW values.
 const (
 	E8 SEW = 8 << iota
 	E16
@@ -479,6 +482,7 @@ func (sew SEW) String() string {
 	return fmt.Sprintf("e%d", sew)
 }
 
+// Len returns the SEW lenth in bytes.
 func (sew SEW) Len() uint64 {
 	return uint64(sew) / 8
 }
@@ -559,6 +563,7 @@ func (csr CSR) Privilege() PrivilegeMode {
 	return PrivilegeMode(csr >> 8 & 0b11)
 }
 
+// Known CSRs.
 const (
 	CsrFflags        = 0x001
 	CsrFrm           = 0x002

@@ -42,6 +42,7 @@ const (
 	CauseStoreGuestPageFault
 )
 
+// ExceptionCauses define the exception cause names.
 var ExceptionCauses = map[uint64]string{
 	CauseInstAddrMisaligned:  "Instruction address misaligned",
 	CauseInstAccessFault:     "Instruction access fault",

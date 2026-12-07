@@ -56,6 +56,7 @@ type Stub struct {
 	bps map[uint64]*Breakpoint
 }
 
+// Breakpoint defines a debugger breakpoint.
 type Breakpoint struct {
 	vaddr uint64
 	paddr uint64
