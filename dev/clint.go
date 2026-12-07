@@ -12,6 +12,7 @@ import (
 	"github.com/markkurossi/riscv/isa"
 )
 
+// CLINT memory offsets.
 const (
 	CLINTOfsMsip     = 0x00000
 	CLINTOfsMtimecmp = 0x04000
@@ -21,6 +22,7 @@ const (
 	clintDebug = false
 )
 
+// CLINT implements core-local interruptor.
 type CLINT struct {
 	Hart  isa.Hart
 	Start uint64
@@ -31,6 +33,7 @@ type CLINT struct {
 	Mtime    uint64
 }
 
+// Halt implements MMU.Halt.
 func (clint *CLINT) Halt() error {
 	return nil
 }
@@ -153,6 +156,7 @@ func updateRegisterHalf(current uint64, offset uint64, val uint64) uint64 {
 	return (current & 0xffffffff00000000) | (val & 0xffffffff)
 }
 
+// Load8 implements MMIO.Load8.
 func (clint *CLINT) Load8(paddr uint64) (uint8, error) {
 	v, err := clint.load(paddr, 1)
 	if err != nil {
@@ -161,6 +165,7 @@ func (clint *CLINT) Load8(paddr uint64) (uint8, error) {
 	return uint8(v), nil
 }
 
+// Load16 implements MMIO.Load16.
 func (clint *CLINT) Load16(paddr uint64) (uint16, error) {
 	v, err := clint.load(paddr, 2)
 	if err != nil {
@@ -169,6 +174,7 @@ func (clint *CLINT) Load16(paddr uint64) (uint16, error) {
 	return uint16(v), nil
 }
 
+// Load32 implements MMIO.Load32.
 func (clint *CLINT) Load32(paddr uint64) (uint32, error) {
 	v, err := clint.load(paddr, 4)
 	if err != nil {
@@ -177,22 +183,27 @@ func (clint *CLINT) Load32(paddr uint64) (uint32, error) {
 	return uint32(v), nil
 }
 
+// Load64 implements MMIO.Load64.
 func (clint *CLINT) Load64(paddr uint64) (uint64, error) {
 	return clint.load(paddr, 8)
 }
 
+// Store8 implements MMIO.Store8.
 func (clint *CLINT) Store8(paddr uint64, v uint8) error {
 	return clint.store(paddr, 1, uint64(v))
 }
 
+// Store16 implements MMIO.Store16.
 func (clint *CLINT) Store16(paddr uint64, v uint16) error {
 	return clint.store(paddr, 2, uint64(v))
 }
 
+// Store32 implements MMIO.Store32.
 func (clint *CLINT) Store32(paddr uint64, v uint32) error {
 	return clint.store(paddr, 4, uint64(v))
 }
 
+// Store64 implements MMIO.Store64.
 func (clint *CLINT) Store64(paddr uint64, v uint64) error {
 	return clint.store(paddr, 8, v)
 }

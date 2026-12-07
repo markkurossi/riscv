@@ -13,6 +13,7 @@ import (
 )
 
 const (
+	// RTCSize defines the RTC memory size.
 	RTCSize = 0x100
 )
 

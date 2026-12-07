@@ -32,6 +32,7 @@ type HTIF struct {
 	ExitStatus uint64
 }
 
+// NewHTIF creates a new Host Target Interface.
 func NewHTIF(hart isa.Hart, start, size, to, from uint64,
 	mem *memory.Memory) *HTIF {
 
