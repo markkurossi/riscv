@@ -14,12 +14,14 @@ import (
 	"github.com/markkurossi/riscv/logger"
 )
 
+// Common IPv4 values.
 var (
 	ZeroIP      = net.IP([]byte{0, 0, 0, 0})
 	BroadcastIP = net.IP([]byte{255, 255, 255, 255})
 	ClassCMask  = net.IP([]byte{255, 255, 255, 0})
 )
 
+// IsZeroIP test if ip is a zero-IP address.
 func IsZeroIP(ip net.IP) bool {
 	return ip == nil || ip.IsUnspecified()
 }

@@ -6,12 +6,14 @@
 
 package network
 
+// Ethernet constants.
 const (
 	EthernetIPv4 uint16 = 0x0800
 	EthernetARP  uint16 = 0x0806
 	EthernetIPv6 uint16 = 0x86dd
 )
 
+// Common ethernet values.
 var (
 	EthernetBroadcast = MAC([]byte{
 		0xff, 0xff, 0xff, 0xff, 0xff, 0xff,

@@ -6,6 +6,7 @@
 
 package network
 
+// Checksum computes IP checksum over IP packet.
 func Checksum(packet []byte) uint16 {
 	if len(packet) < 20 {
 		return 0
@@ -20,6 +21,8 @@ func Checksum(packet []byte) uint16 {
 	return checksum
 }
 
+// ComputeChecksum computes the IP checksum and stores it into the
+// packet. The function returns a boolean success status.
 func ComputeChecksum(packet []byte) bool {
 	if len(packet) < 20 {
 		return false
@@ -30,6 +33,7 @@ func ComputeChecksum(packet []byte) bool {
 	return true
 }
 
+// VerifyChecksum verifies the packet's IP checksum.
 func VerifyChecksum(packet []byte) bool {
 	if len(packet) < 20 {
 		return false
@@ -50,6 +54,7 @@ func makePseudoHeader(hdr *[12]byte, packet []byte) (int, int) {
 	return hdrLen, payloadLen
 }
 
+// UDPChecksum computes the UPD packet's cheksum.
 func UDPChecksum(packet []byte) uint16 {
 	if len(packet) < 20+8 {
 		return 0
@@ -84,6 +89,8 @@ func UDPChecksum(packet []byte) uint16 {
 	return checksum
 }
 
+// ComputeUDPChecksum computes the UDP packet checksum and stores it
+// into the packet. The function returns a boolean success status.
 func ComputeUDPChecksum(packet []byte) bool {
 	if len(packet) < 20+8 {
 		return false
@@ -98,6 +105,7 @@ func ComputeUDPChecksum(packet []byte) bool {
 	return true
 }
 
+// VerifyUDPChecksum verifies the UDP packet's checksum.
 func VerifyUDPChecksum(packet []byte) bool {
 	if len(packet) < 20+8 {
 		return false
