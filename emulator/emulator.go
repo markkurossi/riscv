@@ -28,6 +28,7 @@ var (
 	bo = binary.LittleEndian
 )
 
+// Emulator implements the userspace emulator.
 type Emulator struct {
 	CPU *cpu.CPU
 	Mem *memory.Memory
@@ -42,6 +43,7 @@ type Emulator struct {
 	Process *kernel.Process
 }
 
+// New creates a new userspace emulator.
 func New(params riscv.Params) (*Emulator, error) {
 	mem := memory.New(memory.RAMBase, 2048*memory.PageSize) // 8 MB
 
@@ -119,6 +121,7 @@ func New(params riscv.Params) (*Emulator, error) {
 	return emu, nil
 }
 
+// Debugf prints a formatted debug message.
 func (emu *Emulator) Debugf(msg string, args ...interface{}) {
 	if !emu.Kernel.Verbose {
 		return
@@ -126,8 +129,8 @@ func (emu *Emulator) Debugf(msg string, args ...interface{}) {
 	fmt.Printf(msg, args...)
 }
 
+// LoadELF loads an ELF binary from the file.
 func (emu *Emulator) LoadELF(file string) error {
-
 	info, err := emu.load(file)
 	if err != nil {
 		return err
@@ -323,6 +326,7 @@ func (emu *Emulator) load(file string) (*fileInfo, error) {
 	return info, nil
 }
 
+// Run runs the emulator with arguments argv and environment envp.
 func (emu *Emulator) Run(argv []string, envp []string) error {
 	var argvPtrs []uint64
 	var envpPtrs []uint64
@@ -492,6 +496,7 @@ func (emu *Emulator) Run(argv []string, envp []string) error {
 	return emu.CPU.Run()
 }
 
+// Push pushes value val to the stack.
 func (emu *Emulator) Push(val uint64) error {
 	var buf [8]byte
 	bo.PutUint64(buf[:], val)
@@ -499,22 +504,26 @@ func (emu *Emulator) Push(val uint64) error {
 	return emu.PushData(buf[:])
 }
 
+// PushCString pushes the string val as C-string to the stack.
 func (emu *Emulator) PushCString(val string) error {
 	return emu.PushData(append([]byte(val), 0))
 }
 
+// PushData pushes data to the stack.
 func (emu *Emulator) PushData(data []byte) error {
 	emu.CPU.X[isa.Sp] -= uint64(len(data))
 
 	return emu.CPU.MMU.CopyToUser(emu.CPU.X[isa.Sp], data)
 }
 
+// Syscall implements the OS syscalls.
 func (emu *Emulator) Syscall(cpu *cpu.CPU, id, a0, a1, a2, a3, a4, a5 uint64) (
 	uint64, error) {
 
 	return linux.Syscall(emu.Process, id, a0, a1, a2, a3, a4, a5)
 }
 
+// TrapHandler handles synchronous traps.
 func (emu *Emulator) TrapHandler(acpu *cpu.CPU, trap *isa.Trap) (bool, error) {
 	switch trap.Cause {
 	case isa.CauseInstAccessFault, isa.CauseLoadAccessFault,
