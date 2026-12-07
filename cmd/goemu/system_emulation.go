@@ -15,10 +15,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/markkurossi/gofdt"
 	"github.com/markkurossi/riscv"
 	"github.com/markkurossi/riscv/cpu"
 	"github.com/markkurossi/riscv/dev"
+	"github.com/markkurossi/riscv/fdt"
 	"github.com/markkurossi/riscv/gdb"
 	"github.com/markkurossi/riscv/isa"
 	"github.com/markkurossi/riscv/memory"
@@ -431,349 +431,162 @@ func loadKernel(hart *cpu.CPU, mem *memory.Memory, file string) (
 func makeDTB(initrdSize uint64, mem *memory.Memory, plic *dev.PLIC,
 	uarts []*dev.UART, virtioDevices []*virtio.MMIO, cfg *SystemConfig) []byte {
 
-	// Initialize FDT buffer
-	buf := make([]byte, 65536)
-	fdt := gofdt.NewFDT(buf)
+	ftb := fdt.New()
 
-	// ---------------------------------------------------------------------
-	// Root node
-	// ---------------------------------------------------------------------
+	ftb.Root.
+		PropStr("model", "goemu,riscv-emulator").
+		PropStr("compatible", "riscv,virtio").
 
-	fdt.BeginNode("")
+		// 64-bit addresses/sizes
+		PropU32("#address-cells", 2).
+		PropU32("#size-cells", 2)
 
-	fdt.PropStr("model", "goemu,riscv-emulator")
-	fdt.PropStr("compatible", "riscv,virtio")
+	cpus := ftb.Root.ChildNode("cpus").
+		PropU32("#address-cells", 2).
+		PropU32("#size-cells", 0).
+		PropU32("timebase-frequency", 100000000)
 
-	// 64-bit addresses/sizes
-	fdt.PropU32("#address-cells", 2)
-	fdt.PropU32("#size-cells", 2)
+	cpus.ChildAddrNode("cpu", 0).
+		PropStr("device_type", "cpu").
+		PropStr("status", "okay").
+		PropArr("reg", 0x00000000, 0x00000000).
+		PropStr("mmu-type", "riscv,sv39").
 
-	var tab [8]uint32
+		// The standard compatible string for the CPU node.
+		PropStr("compatible", "riscv").
+		PropU32("clock-frequency", 100000000).
 
-	// ---------------------------------------------------------------------
-	// CPUs
-	// ---------------------------------------------------------------------
+		// The legacy ISA string (Mandatory for many versions).  Note:
+		// Use 'g' as an alias for 'imafd' to stay compatible.
+		PropStr("riscv,isa", "rv64gcv_sstc").
 
-	fdt.BeginNode("cpus")
+		// Modern granular ISA description
+		PropStr("riscv,isa-base", "rv64i").
+		PropStrLst("riscv,isa-extensions",
+			"i", "m", "a", "f", "d", "c", "v",
+			"zicsr", "zifencei", "zicntr", "zihpm", "sstc").
 
-	fdt.PropU32("#address-cells", 2)
-	fdt.PropU32("#size-cells", 0)
-	fdt.PropU32("timebase-frequency", 100000000)
+		// CPU local interrupt controller.
 
-	// -----------------------------------------------------------------
-	// CPU0
-	// -----------------------------------------------------------------
+		ChildNode("interrupt-controller").
+		PropU32("#interrupt-cells", 1).
+		Prop("interrupt-controller").
+		PropStr("compatible", "riscv,cpu-intc").
 
-	fdt.BeginNode("cpu@0")
+		// phandle used by CLINT and PLIC
+		PropU32("phandle", 1)
 
-	fdt.PropStr("device_type", "cpu")
-	fdt.PropStr("status", "okay")
+	ftb.Root.ChildAddrNode("memory", mem.RAMBase).
+		PropStr("device_type", "memory").
+		PropArrU64("reg", mem.RAMBase, mem.RAMEnd-mem.RAMBase)
 
-	regData := [4]uint32{
-		0x00000000,
-		0x00000000,
-	}
-	fdt.PropTabU32("reg", &regData[0], 2)
+	// SoC peripherals bus.
 
-	// The standard compatible string for the CPU node
-	fdt.PropStr("compatible", "riscv")
+	soc := ftb.Root.ChildNode("soc").
+		PropStr("compatible", "simple-bus").
+		PropU32("#address-cells", 2).
+		PropU32("#size-cells", 2).
+		Prop("ranges") // Allows pass-through address mapping to root
 
-	fdt.PropU32("clock-frequency", 100000000)
-
-	// The legacy ISA string (Mandatory for many versions)
-	// Note: Use 'g' as an alias for 'imafd' to stay compatible
-	fdt.PropStr("riscv,isa", "rv64gcv_sstc")
-
-	// Modern granular ISA description
-	fdt.PropStr("riscv,isa-base", "rv64i")
-
-	// Critical: These must be passed as individual arguments to the
-	// PropStr function so they are encoded as a string list in the
-	// blob.
-	fdt.PropTabStr("riscv,isa-extensions",
-		"i", "m", "a", "f", "d", "c", "v",
-		"zicsr", "zifencei", "zicntr", "zihpm",
-		"sstc",
-	)
-
-	fdt.PropStr("mmu-type", "riscv,sv39")
-
-	// -------------------------------------------------------------
-	// CPU local interrupt controller
-	// -------------------------------------------------------------
-
-	fdt.BeginNode("interrupt-controller")
-
-	fdt.PropU32("#interrupt-cells", 1)
-	fdt.Prop("interrupt-controller", nil, 0)
-
-	fdt.PropStr("compatible", "riscv,cpu-intc")
-
-	// phandle used by CLINT and PLIC
-	fdt.PropU32("phandle", 1)
-
-	fdt.EndNode() // interrupt-controller
-
-	fdt.EndNode() // cpu@0
-
-	fdt.EndNode() // cpus
-
-	// ---------------------------------------------------------------------
-	// RAM
-	// ---------------------------------------------------------------------
-
-	fdt.BeginNodeNum("memory", mem.RAMBase)
-
-	fdt.PropStr("device_type", "memory")
-	ramSize := mem.RAMEnd - mem.RAMBase
-
-	tab = [8]uint32{
-		uint32(memory.RAMBase >> 32),
-		uint32(memory.RAMBase),
-
-		uint32(ramSize >> 32),
-		uint32(ramSize),
-	}
-
-	fdt.PropTabU32("reg", &tab[0], 4)
-
-	fdt.EndNode() // memory
-
-	// ---------------------------------------------------------------------
-	// SoC Peripherals Bus (Crucial wrapper for OpenSBI probing!)
-	// ---------------------------------------------------------------------
-	fdt.BeginNode("soc")
-	fdt.PropStr("compatible", "simple-bus")
-	fdt.PropU32("#address-cells", 2)
-	fdt.PropU32("#size-cells", 2)
-	fdt.Prop("ranges", nil, 0) // Allows pass-through address mapping to root
-
-	// ---------------------------------------------------------------------
 	// CLINT
-	// ---------------------------------------------------------------------
+	soc.ChildAddrNode("clint", CLINTBase).
+		PropStr("compatible", "riscv,clint0").
+		PropArrU64("reg", CLINTBase, dev.CLINTSize).
+		PropArr("interrupts-extended",
+			1, 3, // interrupt-controller, machine software interrupt
+			1, 7, // interrupt-controller, machine timer interrupt
+		)
 
-	fdt.BeginNodeNum("clint", CLINTBase)
-
-	fdt.PropStr("compatible", "riscv,clint0")
-
-	tab = [8]uint32{
-		uint32(CLINTBase >> 32),
-		uint32(CLINTBase),
-
-		uint32(dev.CLINTSize >> 32),
-		uint32(dev.CLINTSize),
-	}
-
-	fdt.PropTabU32("reg", &tab[0], 4)
-
-	// interrupts-extended:
-	//   <phandle interrupt-id>
-	//
-	// 3 = machine software interrupt
-	// 7 = machine timer interrupt
-	//
-	tab = [8]uint32{
-		1, 3,
-		1, 7,
-	}
-
-	fdt.PropTabU32("interrupts-extended", &tab[0], 4)
-
-	fdt.EndNode() // clint
-
-	// ---------------------------------------------------------------------
 	// PLIC
-	// ---------------------------------------------------------------------
+	soc.ChildAddrNode("plic", plic.Start).
+		PropStr("compatible", "sifive,plic-1.0.0").
+		PropArrU64("reg", plic.Start, plic.End-plic.Start).
+		PropU32("#interrupt-cells", 1).
+		Prop("interrupt-controller").
 
-	fdt.BeginNodeNum("plic", plic.Start)
+		// Number of interrupt sources supported. This is defined in PLIC.
+		PropU32("riscv,ndev", plic.MaxInterrupts).
 
-	fdt.PropStr("compatible", "sifive,plic-1.0.0")
+		// PLIC phandle
+		PropU32("phandle", 2).
+		PropArr("interrupts-extended",
+			1, 11, // interrupt-controller, machine external interrupt
+			1, 9, // interrupt-controller, supervisor external interrupt
+		)
 
-	plicSize := plic.End - plic.Start
-	tab = [8]uint32{
-		uint32(plic.Start >> 32),
-		uint32(plic.Start),
-
-		uint32(plicSize >> 32),
-		uint32(plicSize),
-	}
-
-	fdt.PropTabU32("reg", &tab[0], 4)
-
-	fdt.PropU32("#interrupt-cells", 1)
-	fdt.Prop("interrupt-controller", nil, 0)
-
-	// Number of interrupt sources supported. This is defined in PLIC.
-	fdt.PropU32("riscv,ndev", plic.MaxInterrupts)
-
-	// PLIC phandle
-	fdt.PropU32("phandle", 2)
-
-	// interrupts-extended:
-	//   		 1 = cpu0's phandle
-	//  		11 = machine external interrupt
-	//   		 9 = supervisor external interrupt
-	//	0xffffffff = not connected
-	//
-	tab = [8]uint32{
-		1, 11,
-		1, 9,
-	}
-
-	fdt.PropTabU32("interrupts-extended", &tab[0], 4)
-
-	fdt.EndNode() // plic
-
-	// ---------------------------------------------------------------------
 	// UART (16550A)
-	// ---------------------------------------------------------------------
-
 	for _, uart := range uarts {
-		fdt.BeginNodeNum("uart", uart.Start)
+		soc.ChildAddrNode("uart", uart.Start).
+			PropStr("compatible", "ns16550a").
+			PropArrU64("reg", uart.Start, uart.End-uart.Start).
+			PropU32("clock-frequency", 24000000).
+			PropU32("reg-shift", 0).
+			PropU32("reg-io-width", 1).
 
-		fdt.PropStr("compatible", "ns16550a")
-
-		size := uart.End - uart.Start
-		tab = [8]uint32{
-			uint32(uart.Start >> 32),
-			uint32(uart.Start),
-
-			uint32(size >> 32),
-			uint32(size),
-		}
-
-		fdt.PropTabU32("reg", &tab[0], 4)
-
-		tab = [8]uint32{24000000}
-		fdt.PropTabU32("clock-frequency", &tab[0], 1)
-
-		fdt.PropU32("reg-shift", 0)
-		fdt.PropU32("reg-io-width", 1)
-
-		// UART interrupt comes from PLIC
-		tab = [8]uint32{2, uart.IRQ} // phandle=2 (PLIC), irq source=UARTIRQ
-		fdt.PropTabU32("interrupts-extended", &tab[0], 2)
-
-		fdt.EndNode()
+			// UART interrupt comes from PLIC
+			PropArr("interrupts-extended",
+				2, uart.IRQ, // PLIC, UART IRQ
+			)
 	}
 
 	// Generic Syscon Register Block.
-	fdt.BeginNodeNum("syscon", SysconBase)
+	syscon := soc.ChildAddrNode("syscon", SysconBase).
+		// "syscon" and "simple-mfd" force Linux to initialize it as a
+		// multi-function register array.
+		PropStrLst("compatible", "syscon", "simple-mfd").
+		PropArrU64("reg", SysconBase, dev.SysconSize).
 
-	// "syscon" and "simple-mfd" force Linux to initialize it as a
-	// multi-function register array
-	fdt.PropTabStr("compatible", "syscon", "simple-mfd")
-	regData = [4]uint32{
-		uint32(SysconBase >> 32),
-		uint32(SysconBase),
-
-		uint32(dev.SysconSize >> 32),
-		uint32(dev.SysconSize),
-	}
-	fdt.PropTabU32("reg", &regData[0], 4)
-	fdt.PropU32("phandle", 3) // Assign a unique phandle to reference this block
+		// Assign a unique phandle to reference this block
+		PropU32("phandle", 3)
 
 	// Syscon Poweroff Controller.
-	fdt.BeginNode("poweroff")
-	fdt.PropStr("compatible", "syscon-poweroff")
-	fdt.PropU32("regmap", 3) // References phandle 3 (our syscon node above)
-	fdt.PropU32("offset", 0x0)
-	fdt.PropU32("value", dev.PoweroffMagic)
-	fdt.PropU32("priority", 100)
-	fdt.EndNode()
+	syscon.ChildNode("poweroff").
+		PropStr("compatible", "syscon-poweroff").
+		PropU32("regmap", 3). // References phandle 3 (our syscon node above)
+		PropU32("offset", 0x0).
+		PropU32("value", dev.PoweroffMagic).
+		PropU32("priority", 100)
 
 	// Syscon Reboot Controller.
-	fdt.BeginNode("reboot")
-	fdt.PropStr("compatible", "syscon-reboot")
-	fdt.PropU32("regmap", 3) // References phandle 3 (our syscon node above)
-	fdt.PropU32("offset", 0x4)
-	fdt.PropU32("value", dev.RebootMagic)
-	fdt.PropU32("priority", 200)
-	fdt.EndNode()
+	syscon.ChildNode("reboot").
+		PropStr("compatible", "syscon-reboot").
+		PropU32("regmap", 3). // References phandle 3 (our syscon node above)
+		PropU32("offset", 0x4).
+		PropU32("value", dev.RebootMagic).
+		PropU32("priority", 200)
 
-	fdt.EndNode() // Syscon
-
-	// ---------------------------------------------------------------------
-	// Google Goldfish RTC (Real-Time Clock)
-	// ---------------------------------------------------------------------
-	fdt.BeginNodeNum("rtc", RTCBase)
-	fdt.PropStr("compatible", "google,goldfish-rtc")
-
-	// Map to physical address 0x10100000 with a size of 0x1000 (4KB page)
-	regData = [4]uint32{
-		uint32(RTCBase >> 32),
-		uint32(RTCBase),
-
-		uint32(dev.RTCSize >> 32),
-		uint32(dev.RTCSize),
-	}
-	fdt.PropTabU32("reg", &regData[0], 4)
-
-	// Connect to PLIC (phandle=2).
-	rtcInterrupts := [2]uint32{2, RTCIRQ}
-	fdt.PropTabU32("interrupts-extended", &rtcInterrupts[0], 2)
-	fdt.EndNode()
+	// Google Goldfish RTC (Real-Time Clock).
+	soc.ChildAddrNode("rtc", RTCBase).
+		PropStr("compatible", "google,goldfish-rtc").
+		PropArrU64("reg", RTCBase, dev.RTCSize).
+		PropArr("interrupts-extended",
+			2, RTCIRQ, // PLIC, RTCIRQ
+		)
 
 	// Create VirtualIO devices.
 	for _, dev := range virtioDevices {
-		fdt.BeginNodeNum(dev.Name, dev.Start)
-		fdt.PropStr("compatible", "virtio,mmio")
-
-		// Address and size.
-		size := dev.End - dev.Start
-		regData = [4]uint32{
-			uint32(dev.Start >> 32), uint32(dev.Start),
-			uint32(size >> 32), uint32(size),
-		}
-		fdt.PropTabU32("reg", &regData[0], 4)
-
-		// Connect to PLIC (phandle=2).
-		interrupts := [2]uint32{2, dev.IRQ}
-		fdt.PropTabU32("interrupts-extended", &interrupts[0], 2)
-		fdt.EndNode()
+		soc.ChildAddrNode(dev.Name, dev.Start).
+			PropStr("compatible", "virtio,mmio").
+			PropArrU64("reg", dev.Start, dev.End-dev.Start).
+			PropArr("interrupts-extended",
+				2, dev.IRQ, // PLIC, dev.IRQ
+			)
 	}
 
-	fdt.EndNode() // Close the "soc" node wrapper
-
-	// ---------------------------------------------------------------------
-	// chosen
-	// ---------------------------------------------------------------------
-
-	fdt.BeginNode("chosen")
-
-	fdt.PropStr("bootargs", cfg.Append)
+	// chosen.
+	chosen := ftb.Root.ChildNode("chosen").
+		PropStr("bootargs", cfg.Append).
+		PropStr("stdout-path", fmt.Sprintf("/soc/uart@%x:115200n8", UARTBase))
 
 	if initrdSize > 0 {
 		// Linux expects these properties to define the physical
-		// address boundaries of the ramdisk
-		tab = [8]uint32{
-			uint32(OfsInitrd >> 32),
-			uint32(OfsInitrd),
-		}
-		fdt.PropTabU32("linux,initrd-start", &tab[0], 2)
-
-		initrdEnd := OfsInitrd + initrdSize
-		tab = [8]uint32{
-			uint32(initrdEnd >> 32),
-			uint32(initrdEnd),
-		}
-		fdt.PropTabU32("linux,initrd-end", &tab[0], 2)
+		// address boundaries of the ramdisk.
+		chosen.PropArrU64("linux,initrd-start", OfsInitrd)
+		chosen.PropArrU64("linux,initrd-end", OfsInitrd+initrdSize)
 	}
 
-	fdt.PropStr("stdout-path", "/soc/uart@10000000:115200n8")
-
-	fdt.EndNode() // chosen
-
-	// ---------------------------------------------------------------------
-	// End root node
-	// ---------------------------------------------------------------------
-
-	fdt.EndNode()
-
-	// Generate final DTB
-	size := fdt.Output()
-
-	dtb := buf[:size]
+	// Generate final DTB.
+	dtb := ftb.Flatten()
 
 	if len(cfg.DumpDTB) > 0 {
 		os.WriteFile(cfg.DumpDTB, dtb, 0644)

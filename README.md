@@ -102,7 +102,7 @@ device integration.
 
 ### Release 1.0
 
-- [ ] Reimplement DTB creation
+- [x] Reimplement DTB creation
 - [ ] FreeBSD
   - [ ] Implement memory mapped framebuffer for `virtio_gpu.c` and `gpu.go`
 - [ ] Dropping privileges
