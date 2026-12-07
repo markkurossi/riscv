@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 )
 
+// Params define the common RISC-V emulator parameters.
 type Params struct {
 	Verbose  bool
 	Ktrace   bool
@@ -21,6 +22,7 @@ type Params struct {
 	FSRoot   string
 }
 
+// MakePath creates a absolute path for the pathname in params.FSRoot.
 func (params Params) MakePath(pathname string) string {
 	return filepath.Join(params.FSRoot, pathname)
 }
