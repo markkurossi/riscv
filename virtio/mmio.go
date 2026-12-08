@@ -26,6 +26,7 @@ var (
 	vioBO = binary.LittleEndian
 )
 
+// Virtio constants.
 const (
 	Magic    = 0x74726976 // "virt"
 	Version  = 0x2
@@ -38,32 +39,32 @@ const (
 )
 
 const (
-	// Indicates that the guest OS has found the device and recognized
-	// it as a valid virtio device.
+	// ACKNOWLEDGE indicates that the guest OS has found the device
+	// and recognized it as a valid virtio device.
 	ACKNOWLEDGE uint32 = 1
 
-	// Indicates that the guest OS knows how to drive the
+	// DRIVER indicates that the guest OS knows how to drive the
 	// device. Note: There could be a significant (or infinite) delay
 	// before setting this bit. For example, under Linux, drivers can
 	// be loadable modules.
 	DRIVER uint32 = 2
 
-	// Indicates that something went wrong in the guest, and it has
-	// given up on the device. This could be an internal error, or the
-	// driver didn’t like the device for some reason, or even a fatal
-	// error during device operation.
+	// FAILED indicates that something went wrong in the guest, and it
+	// has given up on the device. This could be an internal error, or
+	// the driver didn’t like the device for some reason, or even a
+	// fatal error during device operation.
 	FAILED uint32 = 128
 
-	// Indicates that the driver has acknowledged all the features it
-	// understands, and feature negotiation is complete.
+	// FEATURES_OK indicates that the driver has acknowledged all the
+	// features it understands, and feature negotiation is complete.
 	FEATURES_OK uint32 = 8
 
-	// Indicates that the driver is set up and ready to drive the
-	// device.
+	// DRIVER_OK indicates that the driver is set up and ready to
+	// drive the device.
 	DRIVER_OK uint32 = 4
 
-	// Indicates that the device has experienced an error from which
-	// it can’t recover.
+	// DEVICE_NEEDS_RESET indicates that the device has experienced an
+	// error from which it can’t recover.
 	DEVICE_NEEDS_RESET uint32 = 64
 )
 
@@ -113,6 +114,7 @@ var (
 	_ mmu.MMIO = &MMIO{}
 )
 
+// MMIO implements the virtio MMIO transport.
 type MMIO struct {
 	logger.Log
 	M        sync.Mutex
@@ -149,6 +151,8 @@ type MMIO struct {
 	queues   []*Queue
 }
 
+// AssignSHM assignes shared memory regions into memory, starting from
+// the address base.
 func (vio *MMIO) AssignSHM(base uint64) uint64 {
 	for _, shm := range vio.SHM {
 		shm.Start += base
@@ -160,10 +164,13 @@ func (vio *MMIO) AssignSHM(base uint64) uint64 {
 	return base
 }
 
+// DriverOK tests if the driver is OK and ready to process device
+// events.
 func (vio *MMIO) DriverOK() bool {
 	return vio.status&DRIVER_OK != 0
 }
 
+// Handler defines the virtio device handler.
 type Handler interface {
 	Ready()
 	Reset() error
@@ -171,10 +178,12 @@ type Handler interface {
 	ExecuteDescriptorChain(vq *Queue, idx uint16) (uint32, error)
 }
 
+// Device returns the MMIO device.
 func (vio *MMIO) Device() *MMIO {
 	return vio
 }
 
+// Init initializes the MMIO transport with numQueues queues.
 func (vio *MMIO) Init(numQueues int) {
 	vio.C = sync.NewCond(&vio.M)
 
@@ -191,23 +200,27 @@ func (vio *MMIO) Stats() {
 	vio.Handler.DeviceStats()
 }
 
-// Halt implements mmu.ROM.Halt.
+// Halt implements mmu.MMIO.Halt.
 func (vio *MMIO) Halt() error {
 	return nil
 }
 
+// Contains implements mmu.MMIO.Contains.
 func (vio *MMIO) Contains(paddr, size uint64) bool {
 	return vio.Start <= paddr && paddr+size <= vio.End
 }
 
+// Load8 implements mmu.MMIO.Load8.
 func (vio *MMIO) Load8(paddr uint64) (uint8, error) {
 	return 0, fmt.Errorf("MMIO.Load8(%x)", paddr-vio.Start)
 }
 
+// Load16 implements mmu.MMIO.Load16.
 func (vio *MMIO) Load16(paddr uint64) (uint16, error) {
 	return 0, fmt.Errorf("MMIO.Load16(%x)", paddr-vio.Start)
 }
 
+// Load32 implements mmu.MMIO.Load32.
 func (vio *MMIO) Load32(paddr uint64) (uint32, error) {
 	offset := paddr - vio.Start
 	vio.Debugf("Load32(%v)", mmioReg(offset))
@@ -322,18 +335,22 @@ func (vio *MMIO) Load32(paddr uint64) (uint32, error) {
 	return 0, nil
 }
 
+// Load64 implements mmu.MMIO.Load64.
 func (vio *MMIO) Load64(paddr uint64) (uint64, error) {
 	return 0, fmt.Errorf("MMIO.Load64(%x)", paddr-vio.Start)
 }
 
+// Store8 implements mmu.MMIO.Store8.
 func (vio *MMIO) Store8(paddr uint64, v uint8) error {
 	return fmt.Errorf("MMIO.Store8(%x, 0x%02x)", paddr-vio.Start, v)
 }
 
+// Store16 implements mmu.MMIO.Store16.
 func (vio *MMIO) Store16(paddr uint64, v uint16) error {
 	return fmt.Errorf("MMIO.Store16(%x, 0x%04x)", paddr-vio.Start, v)
 }
 
+// Store32 implements mmu.MMIO.Store32.
 func (vio *MMIO) Store32(paddr uint64, v uint32) error {
 	offset := paddr - vio.Start
 	vio.Debugf("Store32(%v, 0x%08x)", mmioReg(offset), v)
@@ -488,6 +505,7 @@ func (vio *MMIO) Store32(paddr uint64, v uint32) error {
 	return nil
 }
 
+// Store64 implements mmu.MMIO.Store64.
 func (vio *MMIO) Store64(paddr uint64, v uint64) error {
 	return fmt.Errorf("MMIO.Store64(%x, 0x%016x)", paddr-vio.Start, v)
 }
@@ -555,6 +573,7 @@ func (vio *MMIO) writeGuestUint32(addr uint64, v uint32) error {
 	return nil
 }
 
+// ProcessQueue processes the next request from the virtio queue idx.
 func (vio *MMIO) ProcessQueue(idx uint32) {
 	vio.Debugf("ProcessQueue(%v)", idx)
 

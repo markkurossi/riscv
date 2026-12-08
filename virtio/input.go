@@ -547,12 +547,14 @@ func (vio *Input) addEvent(typ, code uint16, value uint32) {
 // KeyEventValue represents the state action of a key event.
 type KeyEventValue uint32
 
+// Key event values.
 const (
 	KeyRelease KeyEventValue = 0
 	KeyPress   KeyEventValue = 1
 	KeyRepeat  KeyEventValue = 2
 )
 
+// Synchronization event codes.
 const (
 	SYN_REPORT    uint16 = 0
 	SYN_CONFIG    uint16 = 1
@@ -561,8 +563,10 @@ const (
 	SYN_MAX       uint16 = 0xf
 )
 
+// KeyEventType defines key events.
 type KeyEventType uint16
 
+// Key event types.
 const (
 	EV_SYN       KeyEventType = 0x00
 	EV_KEY       KeyEventType = 0x01
@@ -601,8 +605,10 @@ func (t KeyEventType) String() string {
 	return fmt.Sprintf("{KeyEventType %d}", int(t))
 }
 
+// Key defines a key.
 type Key uint16
 
+// Keys.
 const (
 	KEY_RESERVED         Key = 0
 	KEY_ESC              Key = 1
@@ -855,6 +861,7 @@ const (
 	KEY_MICMUTE          Key = 248 /* Mute / unmute the microphone */
 )
 
+// MouseButton defines a mouse button.
 type MouseButton uint16
 
 // Mouse buttons.
@@ -870,6 +877,7 @@ const (
 	BTN_TASK    MouseButton = 0x117
 )
 
+// Relative coordinates.
 const (
 	REL_X             uint16 = 0x00
 	REL_Y             uint16 = 0x01
@@ -887,6 +895,7 @@ const (
 	REL_MAX           uint16 = 0x0f
 )
 
+// Absolute coordinates.
 const (
 	ABS_X           uint16 = 0x00
 	ABS_Y           uint16 = 0x01
@@ -918,6 +927,7 @@ const (
 	ABS_MISC        uint16 = 0x28
 )
 
+// Bus types.
 const (
 	BUS_PCI       = 0x01
 	BUS_ISAPNP    = 0x02
