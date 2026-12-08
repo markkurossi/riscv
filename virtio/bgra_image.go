@@ -29,6 +29,7 @@ type BGRAImage struct {
 	Rect image.Rectangle
 }
 
+// NewBGRAImage creates a new BGRA image with size r.
 func NewBGRAImage(r image.Rectangle) *BGRAImage {
 	return &BGRAImage{
 		Pix:    make([]byte, 4*r.Dx()*r.Dy()),
@@ -63,6 +64,7 @@ func (p *BGRAImage) RGBAAt(x, y int) color.RGBA {
 	return color.RGBA{s[2], s[1], s[0], s[3]}
 }
 
+// Set sets the color of the pixel x, y to Color c.
 func (p *BGRAImage) Set(x, y int, c color.Color) {
 	if !(image.Point{x, y}.In(p.Rect)) {
 		return
@@ -77,6 +79,7 @@ func (p *BGRAImage) Set(x, y int, c color.Color) {
 	s[3] = c1.A
 }
 
+// SetRGBA sets the color of the pixel x, y to RGBA c.
 func (p *BGRAImage) SetRGBA(x, y int, c color.RGBA) {
 	if !(image.Point{x, y}.In(p.Rect)) {
 		return
