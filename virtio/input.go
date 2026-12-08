@@ -18,13 +18,16 @@ import (
 	"github.com/markkurossi/riscv/memory"
 )
 
+// Input device constants.
 const (
 	InputDeviceID = 18
 	InputSize     = 4096
 )
 
+// InputType defines input device type.
 type InputType int
 
+// Input device types.
 const (
 	InputKeyboard InputType = iota
 	InputMouse
@@ -45,6 +48,7 @@ func (t InputType) String() string {
 	return fmt.Sprintf("{InputType %d}", t)
 }
 
+// Input implements an input device.
 type Input struct {
 	MMIO
 
@@ -75,12 +79,14 @@ type Input struct {
 	stats [2]int
 }
 
+// InputEvent defines an input event.
 type InputEvent struct {
 	Type  uint16
 	Code  uint16
 	Value uint32
 }
 
+// NewInput creates a new input device.
 func NewInput(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	mem *memory.Memory, width, height int, inputType InputType) *Input {
 
@@ -313,6 +319,7 @@ func (vio *Input) cfg() ([]byte, int) {
 	return data, len(data)
 }
 
+// Load8 implements MMIO.Load8.
 func (vio *Input) Load8(paddr uint64) (uint8, error) {
 	offset := paddr - vio.Start
 
@@ -336,6 +343,7 @@ func (vio *Input) Load8(paddr uint64) (uint8, error) {
 	}
 }
 
+// Load16 implements MMIO.Load16.
 func (vio *Input) Load16(paddr uint64) (uint16, error) {
 	offset := paddr - vio.Start
 
@@ -348,6 +356,7 @@ func (vio *Input) Load16(paddr uint64) (uint16, error) {
 	return vio.MMIO.Load16(paddr)
 }
 
+// Load32 implements MMIO.Load32.
 func (vio *Input) Load32(paddr uint64) (uint32, error) {
 	offset := paddr - vio.Start
 
@@ -360,6 +369,7 @@ func (vio *Input) Load32(paddr uint64) (uint32, error) {
 	return vio.MMIO.Load32(paddr)
 }
 
+// Load64 implements MMIO.Load64.
 func (vio *Input) Load64(paddr uint64) (uint64, error) {
 	offset := paddr - vio.Start
 
@@ -372,6 +382,7 @@ func (vio *Input) Load64(paddr uint64) (uint64, error) {
 	return vio.MMIO.Load64(paddr)
 }
 
+// Store8 implements MMIO.Store8.
 func (vio *Input) Store8(paddr uint64, v uint8) error {
 	offset := paddr - vio.Start
 
@@ -394,6 +405,7 @@ func (vio *Input) Store8(paddr uint64, v uint8) error {
 	return nil
 }
 
+// Store16 implements MMIO.Store16.
 func (vio *Input) Store16(paddr uint64, v uint16) error {
 	offset := paddr - vio.Start
 	if offset >= 0x100 {
@@ -402,6 +414,7 @@ func (vio *Input) Store16(paddr uint64, v uint16) error {
 	return vio.MMIO.Store16(paddr, v)
 }
 
+// Store32 implements MMIO.Store32.
 func (vio *Input) Store32(paddr uint64, v uint32) error {
 	offset := paddr - vio.Start
 	if offset >= 0x100 {
@@ -410,6 +423,7 @@ func (vio *Input) Store32(paddr uint64, v uint32) error {
 	return vio.MMIO.Store32(paddr, v)
 }
 
+// Store64 implements MMIO.Store64.
 func (vio *Input) Store64(paddr uint64, v uint64) error {
 	offset := paddr - vio.Start
 	if offset >= 0x100 {
@@ -418,12 +432,14 @@ func (vio *Input) Store64(paddr uint64, v uint64) error {
 	return vio.MMIO.Store64(paddr, v)
 }
 
+// KeyboardListener receives keyboard events.
 type KeyboardListener interface {
 	OnKeyRelease(key Key)
 	OnKeyPress(key Key)
 	OnKeyRepeat(key Key)
 }
 
+// MouseListener receives mouse events.
 type MouseListener interface {
 	OnButtonRelease(key MouseButton)
 	OnButtonPress(key MouseButton)
