@@ -19,11 +19,13 @@ import (
 	"github.com/markkurossi/riscv/memory"
 )
 
+// Block device constants.
 const (
 	BlkDeviceID = 0x2
 	BlkSize     = 4096
 )
 
+// Blk implements a block device.
 type Blk struct {
 	MMIO
 	File     *os.File
@@ -39,6 +41,7 @@ type Blk struct {
 	stWrote uint64
 }
 
+// NewBlk creates a new block device.
 func NewBlk(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	mem *memory.Memory, file *os.File) *Blk {
 
@@ -69,6 +72,7 @@ func NewBlk(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	return blk
 }
 
+// SetID sets the device ID.
 func (blk *Blk) SetID(id string) {
 	blk.id = []byte(id)
 	blk.id = append(blk.id, 0)
@@ -255,6 +259,7 @@ func (blk *Blk) processDesc(vq *Queue, idx uint16) (uint32, error) {
 	return transferred, nil
 }
 
+// Block request types.
 const (
 	VIRTIO_BLK_T_IN           = 0
 	VIRTIO_BLK_T_OUT          = 1
@@ -285,12 +290,14 @@ func blkTypeString(t uint32) string {
 	return fmt.Sprintf("{type %d}", t)
 }
 
+// Block device statuses.
 const (
 	VIRTIO_BLK_S_OK     = 0
 	VIRTIO_BLK_S_IOERR  = 1
 	VIRTIO_BLK_S_UNSUPP = 2
 )
 
+// Block device flags
 const (
 	VIRTIO_BLK_F_SIZE_MAX     = 1
 	VIRTIO_BLK_F_SEG_MAX      = 2
@@ -315,6 +322,7 @@ var blkRegs = map[uint64]string{
 	0x10c: "SeqMax",
 }
 
+// Load32 imlements MMIO.Load32.
 func (blk *Blk) Load32(paddr uint64) (uint32, error) {
 	offset := paddr - blk.Start
 

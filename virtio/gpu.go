@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"image"
 	"image/draw"
-	_ "image/png"
+	_ "image/png" // Register PNG image type.
 	"runtime"
 	"strings"
 	"sync"
@@ -35,6 +35,7 @@ func init() {
 	runtime.LockOSThread()
 }
 
+// GPU device constants.
 const (
 	GPUDeviceID = 16
 	GPUSize     = 4096
@@ -71,6 +72,7 @@ const (
 	VIRTIO_GPU_EVENT_DISPLAY = (1 << 0)
 )
 
+// GPU implements the GPU device.
 type GPU struct {
 	MMIO
 	Title   string
@@ -103,6 +105,7 @@ type GPU struct {
 	events    [2]int
 }
 
+// GPUResource defines a GPU resource.
 type GPUResource struct {
 	ID     uint32
 	Format GPUFormat
@@ -114,22 +117,27 @@ type GPUResource struct {
 
 //go:generate stringer -type=GPUBlobMem
 
+// GPUBlobMem defines blob memory types.
 type GPUBlobMem uint32
 
+// Blob memory types.
 const (
 	VIRTIO_GPU_BLOB_MEM_GUEST        GPUBlobMem = 0x0001
 	VIRTIO_GPU_BLOB_MEM_HOST3D       GPUBlobMem = 0x0002
 	VIRTIO_GPU_BLOB_MEM_HOST3D_GUEST GPUBlobMem = 0x0003
 )
 
+// GPUBlobFlags define memory blob flags.
 type GPUBlobFlags uint32
 
+// Memory blob flags.
 const (
 	VIRTIO_GPU_BLOB_FLAG_USE_MAPPABLE     GPUBlobFlags = 0x0001
 	VIRTIO_GPU_BLOB_FLAG_USE_SHAREABLE    GPUBlobFlags = 0x0002
 	VIRTIO_GPU_BLOB_FLAG_USE_CROSS_DEVICE GPUBlobFlags = 0x0004
 )
 
+// GPUBlob implements a memory blob.
 type GPUBlob struct {
 	Mem   GPUBlobMem
 	Flags GPUBlobFlags
@@ -139,8 +147,10 @@ type GPUBlob struct {
 
 //go:generate stringer -type=GPUFormat
 
+// GPUFormat defines GPU graphics formats.
 type GPUFormat uint32
 
+// GPU graphics formats.
 const (
 	VIRTIO_GPU_FORMAT_B8G8R8A8_UNORM GPUFormat = 1
 	VIRTIO_GPU_FORMAT_B8G8R8X8_UNORM GPUFormat = 2
@@ -154,6 +164,7 @@ const (
 	VIRTIO_GPU_FORMAT_R8G8B8X8_UNORM GPUFormat = 134
 )
 
+// NewGPU creates a new GPU device.
 func NewGPU(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	mem *memory.Memory, title string, width, height int,
 	pointer InputType) (*GPU, error) {
@@ -213,6 +224,7 @@ func NewGPU(hart isa.Hart, start uint64, plic *dev.PLIC, irq uint32,
 	return vio, nil
 }
 
+// EventLoop implements the window event loop.
 func (vio *GPU) EventLoop() {
 	vio.Debugf("eventLoop starting")
 
@@ -521,6 +533,7 @@ var gpuRegs = map[uint64]string{
 	0x10c: "NumCapsets",
 }
 
+// Load32 implements MMIO.Load32.
 func (vio *GPU) Load32(paddr uint64) (uint32, error) {
 	offset := paddr - vio.Start
 
@@ -548,6 +561,7 @@ func (vio *GPU) Load32(paddr uint64) (uint32, error) {
 	}
 }
 
+// Store32 implements MMIO.Store32.
 func (vio *GPU) Store32(paddr uint64, v uint32) error {
 	offset := paddr - vio.Start
 
@@ -570,9 +584,10 @@ func (vio *GPU) Store32(paddr uint64, v uint32) error {
 
 //go:generate stringer -type=GPUCtrlType
 
+// GPUCtrlType defines control message types.
 type GPUCtrlType uint32
 
-/* 2d commands */
+// 2D commands.
 const (
 	VIRTIO_GPU_CMD_GET_DISPLAY_INFO GPUCtrlType = iota + 0x0100
 	VIRTIO_GPU_CMD_RESOURCE_CREATE_2D
@@ -590,7 +605,7 @@ const (
 	VIRTIO_GPU_CMD_SET_SCANOUT_BLOB
 )
 
-/* 3d commands */
+// 3D commands.
 const (
 	VIRTIO_GPU_CMD_CTX_CREATE GPUCtrlType = iota + 0x0200
 	VIRTIO_GPU_CMD_CTX_DESTROY
@@ -604,13 +619,13 @@ const (
 	VIRTIO_GPU_CMD_RESOURCE_UNMAP_BLOB
 )
 
-/* cursor commands */
+// Cursor commands.
 const (
 	VIRTIO_GPU_CMD_UPDATE_CURSOR GPUCtrlType = iota + 0x0300
 	VIRTIO_GPU_CMD_MOVE_CURSOR
 )
 
-/* success responses */
+// Success responses.
 const (
 	VIRTIO_GPU_RESP_OK_NODATA GPUCtrlType = iota + 0x1100
 	VIRTIO_GPU_RESP_OK_DISPLAY_INFO
@@ -621,7 +636,7 @@ const (
 	VIRTIO_GPU_RESP_OK_MAP_INFO
 )
 
-/* error responses */
+// Error responses.
 const (
 	VIRTIO_GPU_RESP_ERR_UNSPEC GPUCtrlType = iota + 0x1200
 	VIRTIO_GPU_RESP_ERR_OUT_OF_MEMORY
@@ -637,6 +652,7 @@ const (
 	VIRTIO_GPU_FLAG_INFO_RING_IDX
 )
 
+// GPURect defines a rectangle.
 type GPURect struct {
 	X      uint32
 	Y      uint32
@@ -648,6 +664,7 @@ func (r GPURect) String() string {
 	return fmt.Sprintf("{x=%v, y=%v, w=%v, h=%v}", r.X, r.Y, r.Width, r.Height)
 }
 
+// GPUCtrlHdr defines control message header.
 type GPUCtrlHdr struct {
 	Type    GPUCtrlType
 	Flags   uint32
@@ -664,6 +681,7 @@ func (hdr *GPUCtrlHdr) String() string {
 		hdr.Type, hdr.Flags, hdr.FenceID, hdr.CtxID, hdr.RingIdx)
 }
 
+// Response formats the response header code to the buffer buf.
 func (hdr *GPUCtrlHdr) Response(code GPUCtrlType, buf []byte) {
 	if len(buf) < 24 {
 		return
@@ -888,6 +906,7 @@ func (vio *GPU) cmdResourceAttachBacking(hdr *GPUCtrlHdr, hdrBuf []byte,
 	return 24, nil
 }
 
+// Capability sets.
 const (
 	VIRTIO_GPU_CAPSET_VIRGL        = 1
 	VIRTIO_GPU_CAPSET_VIRGL2       = 2
@@ -1001,6 +1020,7 @@ func (vio *GPU) cmdGetEDID(hdr *GPUCtrlHdr, hdrBuf []byte, bufs [][]byte,
 	return 24 + 8 + 128, nil
 }
 
+// GPUResourceCreateBlob defines the create blob request.
 type GPUResourceCreateBlob struct {
 	GPUCtrlHdr
 	ResourceID uint32
