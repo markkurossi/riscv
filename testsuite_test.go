@@ -105,6 +105,12 @@ var skipVPU = map[string]uint64{
 	"vfadd_vv-3": 5,
 	"vfadd_vv-4": 5,
 
+	"vfsub_vv-0": 28,
+	"vfsub_vv-1": 29,
+	"vfsub_vv-2": 15,
+	"vfsub_vv-3": 7,
+	"vfsub_vv-4": 7,
+
 	"vfdiv_vv-0": 14,
 	"vfdiv_vv-1": 14,
 	"vfdiv_vv-2": 6,

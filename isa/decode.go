@@ -1760,6 +1760,9 @@ func Decode(raw uint32) (Instr, error) {
 			case 0b000000:
 				instr.SetVPU(VfaddVv, uint32(funct7&0b1))
 
+			case 0b000010:
+				instr.SetVPU(VfsubVv, uint32(funct7&0b1))
+
 			case 0b001001:
 				instr.SetVPU(VfsgnjnVv, uint32(funct7&0b1))
 
