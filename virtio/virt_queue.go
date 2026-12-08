@@ -79,6 +79,6 @@ func (desc *Desc) String() string {
 	if desc.Flags&VIRTQ_DESC_F_NEXT != 0 {
 		flags = append(flags, "NEXT")
 	}
-	return fmt.Sprintf("Buf=%v@%x,Flags=%v[%x],Next=%x",
+	return fmt.Sprintf("Buf=%v@%x,Flags=%v[%x],Next=%02x",
 		desc.Len, desc.Addr, strings.Join(flags, ","), desc.Flags, desc.Next)
 }
