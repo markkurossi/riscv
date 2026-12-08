@@ -24,7 +24,7 @@
   "gpus": [
     {
       "id":      "gpu",
-      "title":   "Ubuntu 24.04",
+      "title":   "Ubuntu 26.04",
       "width":   1024,
       "height":  768,
       "pointer": "touchpad"
