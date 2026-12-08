@@ -32,7 +32,7 @@ var (
 )
 
 const (
-	cpuDebug     = true
+	cpuDebug     = false
 	cpuColor     = false
 	debugLossage = false
 )
