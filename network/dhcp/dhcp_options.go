@@ -66,6 +66,8 @@ const (
 	TagParameterList              OptionTag = 55
 	TagMessage                    OptionTag = 56
 	TagDHCPMaxMsgSize             OptionTag = 57
+	TagRenewalTime                OptionTag = 58
+	TagRebindTime                 OptionTag = 59
 	TagClientID                   OptionTag = 61
 	TagRapidCommit                OptionTag = 80
 	TagDHCPCaptivePortal          OptionTag = 114
@@ -200,6 +202,8 @@ var options = map[OptionTag]OptType{
 	TagParameterList:    {'P', "Parameter List"},
 	TagMessage:          {'s', "Message"},
 	TagDHCPMaxMsgSize:   {'d', "DHCP Max Msg Size"},
+	TagRenewalTime:      {'d', "Renewal Time"},
+	TagRebindTime:       {'d', "Rebinding Time"},
 	TagClientID:         {'x', "Client Id"},
 	TagEnd:              {'0', "End"},
 
