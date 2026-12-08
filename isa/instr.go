@@ -266,6 +266,7 @@ const (
 	FnmsubS
 
 	FnmaddD
+	FnmaddS
 
 	FsqrtS
 	FsqrtD
@@ -677,6 +678,7 @@ var Opcodes = map[Op]string{
 	FnmsubD:   "fnmsub.d",
 	FnmsubS:   "fnmsub.s",
 	FnmaddD:   "fnmadd.d",
+	FnmaddS:   "fnmadd.s",
 	FsqrtS:    "fsqrt.s",
 	FsqrtD:    "fsqrt.d",
 	FsgnjS:    "fsgnj.s",

@@ -1680,6 +1680,11 @@ func (cpu *CPU) floatingPointExtension(instr isa.Instr, raw uint32) error {
 		cpu.F[instr.Rd] = -(cpu.F[instr.Rs1] * cpu.F[instr.Rs2]) -
 			cpu.F[instr.Imm]
 
+	case isa.FnmaddS: // F: dirty
+		cpu.F[instr.Rd] =
+			float64(-float32(cpu.F[instr.Rs1]*cpu.F[instr.Rs2]) -
+				float32(cpu.F[instr.Imm]))
+
 	case isa.FsqrtS: // F: dirty
 		cpu.F[instr.Rd] = float64(float32(math.Sqrt(cpu.F[instr.Rs1])))
 
