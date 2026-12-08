@@ -497,7 +497,8 @@ func (vio *GPU) processDesc(vq *Queue, idx uint16) (uint32, error) {
 
 	case VIRTIO_GPU_CMD_CTX_CREATE:
 		transferred, err = vio.cmdCtxCreate(hdr, chunk, bufs, writable)
-		// XXX VIRTIO_GPU_CMD_CTX_DESTROY
+	case VIRTIO_GPU_CMD_CTX_DESTROY:
+		transferred, err = vio.cmdCtxDestroy(hdr, chunk, bufs, writable)
 	case VIRTIO_GPU_CMD_CTX_ATTACH_RESOURCE:
 		transferred, err = vio.cmdCtxAttachResource(hdr, chunk, bufs, writable)
 	case VIRTIO_GPU_CMD_CTX_DETACH_RESOURCE:
@@ -1229,6 +1230,18 @@ func (vio *GPU) cmdCtxCreate(hdr *GPUCtrlHdr, hdrBuf []byte,
 
 	vio.Debugf("ctxCreate: ctxID=%v, nlen=%v, contextInit=%x, name=%s",
 		hdr.CtxID, nlen, contextInit, name)
+
+	hdr.Response(VIRTIO_GPU_RESP_OK_NODATA, bufs[0][0:])
+
+	return 24, nil
+}
+
+func (vio *GPU) cmdCtxDestroy(hdr *GPUCtrlHdr, hdrBuf []byte,
+	bufs [][]byte, writable []bool) (uint32, error) {
+	if len(bufs) != 1 || !writable[0] {
+		return 0, fmt.Errorf("%v: invalid output buffers", hdr.Type)
+	}
+	vio.Debugf("ctxDestroy: ctxID=%v", hdr.CtxID)
 
 	hdr.Response(VIRTIO_GPU_RESP_OK_NODATA, bufs[0][0:])
 
