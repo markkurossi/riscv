@@ -496,6 +496,7 @@ const (
 	VfmvSF
 	VfmergeVfm
 	VfmvVF
+	VmfneVf
 	VmvSX
 	VslidedownVx
 	Vslide1downVx
@@ -902,6 +903,7 @@ var VpuOpcodes = map[VpuOp]string{
 	VfmvSF:         "vfmv.s.f",
 	VfmergeVfm:     "vfmerge.vfm",
 	VfmvVF:         "vfmv.v.f",
+	VmfneVf:        "vmfne.vf",
 	VmvSX:          "vmv.s.x",
 	VslidedownVx:   "vslidedown.vx",
 	Vslide1downVx:  "vslide1down.vx",

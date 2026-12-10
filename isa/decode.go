@@ -2216,6 +2216,8 @@ func Decode(raw uint32) (Instr, error) {
 					// vm = 1
 					instr.SetVPU(VfmvVF, 0)
 				}
+			case 0b011100:
+				instr.SetVPU(VmfneVf, uint32(funct7&0b1))
 			default:
 				return instr, fmt.Errorf("%v/%03b/%06b: %07b, raw=%x",
 					group, funct3, funct7>>1, funct7, raw)

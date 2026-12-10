@@ -2590,6 +2590,33 @@ func (vpu *VPU) execute(instr isa.Instr, raw uint32) error {
 			}
 		}
 
+	case isa.VmfneVf:
+		sew := vpu.VType.VSEW()
+
+		for i := vpu.VStart; i < vpu.VL; i++ {
+			if vm == 0 {
+				if !vpu.maskElt(0, i) {
+					continue
+				}
+			}
+
+			var res bool
+			vs2reg, vs2ofs := vpu.elt(sew, uint64(instr.Rs2), i)
+
+			switch sew {
+			case isa.E32:
+				rs1 := float32(vpu.cpu.F[instr.Rs1])
+				vs2 := math.Float32frombits(memory.Uint32(vs2reg, vs2ofs))
+				res = vs2 != rs1
+
+			case isa.E64:
+				rs1 := float64(vpu.cpu.F[instr.Rs1])
+				vs2 := math.Float64frombits(memory.Uint64(vs2reg, vs2ofs))
+				res = vs2 != rs1
+			}
+			vpu.setMaskElt(uint64(instr.Rd), i, res)
+		}
+
 	case isa.VmvXS:
 		sew := vpu.VType.VSEW()
 		vs2reg, vs2ofs := vpu.elt(sew, uint64(instr.Rs2), 0)
